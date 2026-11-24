@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlayChain — Modifikasi Playfair Cipher dengan Chaining Aditif</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="latar" aria-hidden="true"></div>
+
+<header class="kepala">
+  <div class="merek">
+    <div class="lambang" aria-hidden="true">
+      <span>A</span><span>L</span><span>N</span><span>G</span>
+    </div>
+    <div class="merek-teks">
+      <h1>PlayChain</h1>
+      <p>Modifikasi Playfair Cipher dengan Chaining Aditif</p>
+    </div>
+  </div>
+  <div class="kepala-kanan">
+    <span class="pil">Tugas Besar Kriptografi</span>
+    <span class="pil">Institut Teknologi Sumatera</span>
+  </div>
+</header>
+
+<main class="tata-letak">
+
+  <!-- ==================== KOLOM KIRI ATAS ==================== -->
+  <aside class="sisi sisi-atas">
+
+    <section class="kartu">
+      <h2 class="kartu-judul">Masukan</h2>
+
+      <div class="sakelar" role="tablist" aria-label="Mode proses">
+        <button class="sakelar-tombol aktif" data-mode="enkripsi" role="tab"
+                aria-selected="true">Enkripsi</button>
+        <button class="sakelar-tombol" data-mode="dekripsi" role="tab"
+                aria-selected="false">Dekripsi</button>
+      </div>
+
+      <label class="label" for="kunci">Kata kunci</label>
+      <input id="kunci" class="masukan" type="text" spellcheck="false"
+             autocomplete="off" value="JALAN GANESHA SEPULUH">
+
+      <label class="label" for="teks" id="labelTeks">Plaintext</label>
+      <textarea id="teks" class="masukan area" rows="4" spellcheck="false"
+                autocomplete="off">temui ibu nanti malam</textarea>
+
+      <button id="btnMulai" class="tombol-utama">Mulai animasi</button>
+      <p id="pesanGalat" class="galat" hidden></p>
+
+      <div class="contoh">
+        <span class="contoh-label">Coba contoh:</span>
+        <button class="tautan" data-contoh="materi">pesan materi</button>
+        <button class="tautan" data-contoh="ulang">bigram berulang</button>
+        <button class="tautan" data-contoh="j">mengandung huruf J</button>
+      </div>
+    </section>
+
+    <section class="kartu" id="kartuInfo" hidden>
+      <h2 class="kartu-judul">Bujursangkar kunci</h2>
+      <div class="info-baris">
+        <span class="info-label">Kunci bersih</span>
+        <span id="infoKunci" class="info-nilai">—</span>
+      </div>
+      <div class="info-baris">
+        <span class="info-label">Nilai awal (IV)</span>
+        <span id="infoIv" class="info-nilai">—</span>
+      </div>
+      <div class="info-baris">
+        <span class="info-label">Jumlah bigram</span>
+        <span id="infoBigram" class="info-nilai">—</span>
+      </div>
+    </section>
+
+  </aside>
+
+  <!-- ==================== PANGGUNG ==================== -->
+  <section class="panggung">
+
+    <div class="panggung-kepala">
+      <span id="lencana" class="lencana">Siap</span>
+      <span id="penghitung" class="penghitung">0 / 0</span>
+    </div>
+
+    <div class="panggung-isi">
+
+      <div class="grid-bungkus" id="gridArea">
+        <div class="grid-kepala" aria-hidden="true">
+          <span></span>
+          <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span>
+        </div>
+        <div class="grid-badan">
+          <div class="grid-sisi" id="gridSisi" aria-hidden="true"></div>
+          <div id="grid" class="grid" role="img"
+               aria-label="Bujursangkar kunci 5 kali 5"></div>
+        </div>
+        <svg id="overlay" class="overlay" aria-hidden="true"></svg>
+      </div>
+
+      <div class="penjelasan">
+        <div id="judulLangkah" class="langkah-judul">
+          Masukkan plaintext lalu mulai animasi
+        </div>
+        <p id="deskripsi" class="langkah-deskripsi">
+          Setiap langkah akan dijelaskan di sini: cara offset diambil dari
+          ciphertext sebelumnya, pergeseran huruf, dan aturan Playfair yang
+          dipakai.
+        </p>
+        <code id="rumus" class="rumus"></code>
+        <div class="strip-bungkus">
+          <span class="strip-label" id="stripLabel">Bigram masukan</span>
+          <div id="strip" class="strip"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="pita-bungkus">
+      <div class="pita-label" id="pitaLabel">Hasil</div>
+      <div id="pita" class="pita">
+        <span class="redup">Belum ada hasil</span>
+      </div>
+    </div>
+
+    <div class="kendali">
+      <button id="btnAwal" class="ikon" title="Ke awal (Home)" disabled>⏮</button>
+      <button id="btnMundur" class="ikon" title="Langkah sebelumnya (←)" disabled>◀</button>
+      <button id="btnMain" class="ikon utama" title="Putar / jeda (Spasi)" disabled>▶</button>
+      <button id="btnMaju" class="ikon" title="Langkah berikutnya (→)" disabled>▶</button>
+      <button id="btnAkhir" class="ikon" title="Ke akhir (End)" disabled>⏭</button>
+
+      <select id="kecepatan" class="pilih" title="Kecepatan animasi">
+        <option value="0.5">0.5×</option>
+        <option value="1" selected>1×</option>
+        <option value="2">2×</option>
+        <option value="4">4×</option>
+      </select>
+
+      <div class="kemajuan"><div id="kemajuanIsi" class="kemajuan-isi"></div></div>
+    </div>
+
+  </section>
+
+  <!-- ==================== KOLOM KANAN BAWAH ==================== -->
+  <aside class="sisi sisi-bawah">
+
+    <section class="kartu" id="kartuTabel" hidden>
+      <h2 class="kartu-judul">Ringkasan per bigram</h2>
+      <div class="tabel-bungkus">
+        <table class="tabel">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Masuk</th>
+              <th>o1, o2</th>
+              <th>Keluar</th>
+            </tr>
+          </thead>
+          <tbody id="tabelIsi"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="kartu">
+      <h2 class="kartu-judul">Uji kelemahan Playfair</h2>
+      <p class="kartu-catatan">
+        Dua kelemahan Playfair asli. Bandingkan hasil Playfair standar
+        dengan PlayChain pada kunci yang sedang dipakai.
+      </p>
+
+      <label class="label" for="ujiSimetri">Bigram AB/BA</label>
+      <div class="uji-baris">
+        <input id="ujiSimetri" class="masukan kecil" type="text" value="RE"
+               maxlength="2" spellcheck="false" autocomplete="off">
+        <button id="btnUjiSimetri" class="tombol-kecil">Uji</button>
+      </div>
+      <div id="hasilSimetri" class="uji-hasil" hidden></div>
+
+      <label class="label" for="ujiUlang" style="margin-top:14px">Bigram berulang</label>
+      <div class="uji-baris">
+        <input id="ujiUlang" class="masukan kecil lebar" type="text"
+               value="kriptografi kriptografi kriptografi" spellcheck="false"
+               autocomplete="off">
+        <button id="btnUjiUlang" class="tombol-kecil">Uji</button>
+      </div>
+      <div id="hasilUlang" class="uji-hasil" hidden></div>
+    </section>
+
+  </aside>
+
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

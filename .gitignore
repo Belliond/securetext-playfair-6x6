@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Berkas bantu penyusunan laporan (dihasilkan ulang, bukan bagian karya)
+_halaman.json
+_halaman_lama.json
+_hitung_halaman.ps1
+
+# Berkas sementara pengujian dan tangkapan layar
+_chrome-profil*/
+_cp-*/
+_shot*/
+_potret.js
+_cek*.js
+_uji_api.py
+
+# Berkas kunci Microsoft Office
+~$*
+
+# Sistem operasi
+Thumbs.db
+desktop.ini
+.DS_Store
