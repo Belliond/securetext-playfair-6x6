@@ -417,7 +417,10 @@ async function kirim(arah) {
 
     let proses = null;
     try {
-      proses = await api.proses(mode, kunci, kirimHasil.cipherteks, kirimHasil.metadata);
+      // Enkripsi: jejak dibuat dari plainteks asli (bukan cipherteks), agar
+      // HASIL panel sama persis dengan cipherteks yang dikirim.
+      proses = await api.proses(mode, kunci,
+        kiri ? teks : kirimHasil.cipherteks, kirimHasil.metadata);
     } catch (e) {
       /* tampilkan tanpa animasi bila jejak gagal */
     }
