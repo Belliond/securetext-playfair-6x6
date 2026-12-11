@@ -47,10 +47,34 @@ _pesan_chat: list[dict] = []
 _kunci_chat = threading.Lock()
 _nomor_chat = 0
 
+# Metadata bawaan bila cipherteks yang dikirim tidak cocok dengan pesan
+# mana pun yang tersimpan (dipakai mode dekripsi).
+METADATA_KOSONG = {"v": 1, "sisip": [], "buang": [], "kecil": []}
 
-def simpan_pesan(pengirim: str, teks: str, kunci: str) -> dict:
-    """Enkripsi teks lalu simpan hanya cipherteks beserta metadata."""
-    cipherteks, metadata = SecureText(kunci).enkripsi(teks)
+
+def _metadata_lookup(cipherteks: str) -> dict | None:
+    """Cari metadata pesan tersimpan yang cipherteksnya sama persis."""
+    with _kunci_chat:
+        for p in reversed(_pesan_chat):
+            if p["cipherteks"] == cipherteks:
+                return dict(p["metadata"])
+    return None
+
+
+def simpan_pesan(pengirim: str, teks: str, kunci: str,
+                 mode: str = "enkripsi") -> dict:
+    """Simpan hanya cipherteks beserta metadata.
+
+    mode 'enkripsi': teks adalah plainteks, lalu dienkripsi.
+    mode 'dekripsi': teks adalah cipherteks apa adanya; didekripsi guna
+    memvalidasi, lalu normalisasi cipherteks + metadata penyusunnya disimpan.
+    """
+    if mode == "dekripsi":
+        cipherteks = "".join(ch for ch in teks.upper() if not ch.isspace())
+        metadata = _metadata_lookup(cipherteks) or dict(METADATA_KOSONG)
+        SecureText(kunci).dekripsi(cipherteks, metadata)  # validasi
+    else:
+        cipherteks, metadata = SecureText(kunci).enkripsi(teks)
     global _nomor_chat
     with _kunci_chat:
         _nomor_chat += 1
@@ -198,17 +222,25 @@ class Penangan(BaseHTTPRequestHandler):
         pengirim = data.get("pengirim", "")
         teks = data.get("teks", "")
         kunci = data.get("kunci", "")
+        mode = data.get("mode", "enkripsi")
         if not all(isinstance(v, str) for v in (pengirim, teks, kunci)):
             self._galat(400, "Pengirim, teks, dan kunci harus berupa string.")
+            return
+        if mode not in ("enkripsi", "dekripsi"):
+            self._galat(400, "Mode harus 'enkripsi' atau 'dekripsi'.")
             return
         if not teks.strip():
             self._galat(400, "Teks tidak boleh kosong.")
             return
 
         try:
-            pesan = simpan_pesan(pengirim.strip()[:32] or "Anonim", teks, kunci)
+            pesan = simpan_pesan(pengirim.strip()[:32] or "Enkripsi",
+                                 teks, kunci, mode)
         except ValueError as e:
             self._galat(400, str(e))
+            return
+        except (KeyError, TypeError, IndexError):
+            self._galat(400, "Cipherteks atau metadata rusak.")
             return
 
         self._json(201, {"id": pesan["id"], "cipherteks": pesan["cipherteks"],

@@ -19,121 +19,45 @@
 </header>
 
 <main>
-  <!-- ====================== KOLOM KONTROL ====================== -->
-  <section class="panel kontrol">
-    <h2>Kendali</h2>
-
-    <label>Kata kunci
-      <input id="kunci" type="text" value="KRIPTOGRAFI" autocomplete="off">
-    </label>
-
-    <div class="mode" role="tablist">
-      <label><input type="radio" name="mode" value="enkripsi" checked> Enkripsi</label>
-      <label><input type="radio" name="mode" value="dekripsi"> Dekripsi</label>
-    </div>
-
-    <label><span id="label-teks">Teks (plainteks)</span>
-      <textarea id="teks" rows="4" placeholder="Halo, Dunia!">Halo, Dunia!</textarea>
-    </label>
-
-    <label id="blok-metadata" hidden>Metadata (JSON, wajib di mode dekripsi)
-      <textarea id="metadata" rows="3" placeholder='{"v":1,"sisip":[9],"buang":[[4,","],[5," "],[11,"!"]],"kecil":[1,2,3,5,6,7,8]}'></textarea>
-    </label>
-
-    <button id="proses" class="utama">Proses</button>
-    <p id="galat" class="galat" role="alert" tabindex="-1" hidden></p>
-  </section>
-
-  <!-- ====================== KOLOM HASIL ====================== -->
-  <section class="panel hasil">
-    <div class="baris-hasil">
-      <div>
-        <h2 id="judul-hasil">Ciphertext</h2>
-        <code id="teks-hasil" class="kotak-hasil">&mdash;</code>
-      </div>
-      <button id="salin-hasil" class="kecil">salin</button>
-    </div>
-
-    <div id="panel-meta-out" class="baris-hasil">
-      <div>
-        <h2>Metadata</h2>
-        <code id="metadata-out" class="kotak-hasil">&mdash;</code>
-      </div>
-      <button id="salin-meta" class="kecil">salin</button>
-    </div>
-  </section>
-
-  <!-- ====================== MATRIKS + VISUALISASI ====================== -->
-  <section class="panel matriks">
-    <h2>Matriks 6&times;6</h2>
-    <div id="grid" class="grid" aria-label="Matriks kunci"></div>
-  </section>
-
-  <section class="panel langkah">
-    <div class="pemutar">
-      <button id="mundur" class="kecil ikon" title="Mundur" aria-label="Mundur satu langkah">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
-      </button>
-      <button id="putar" class="kecil ikon" title="Putar" aria-label="Putar atau jeda langkah">
-        <svg class="ikon-putar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
-        <svg class="ikon-jeda" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
-      </button>
-      <button id="maju" class="kecil ikon" title="Maju" aria-label="Maju satu langkah">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
-      </button>
-      <span id="penghitung" class="penghitung">0 / 0</span>
-    </div>
-    <h2 id="judul-langkah">Langkah</h2>
-    <p id="penjelasan" class="penjelasan">Isi kata kunci dan teks, lalu tekan Proses.</p>
-
-    <div id="pasangan" class="strip"></div>
-    <div id="sorot" class="sorot"></div>
-  </section>
-
   <!-- ====================== RUANG CHAT (2 HP + proses) ====================== -->
   <section class="panel panggung">
     <div class="panggung-kepala">
       <div>
         <h2>Ruang Chat Terenkripsi</h2>
-        <p class="catatan-chat">Ketik di HP kiri. Pesan dienkripsi di panel tengah, lalu tiba
-          di HP kanan sebagai cipherteks. Tekan <b>Buka</b> untuk mendekripsi.</p>
-      </div>
-      <div class="panggung-setel">
-        <label class="inline">Nama
-          <input id="chat-nama" type="text" value="Anonim" autocomplete="off">
-        </label>
-        <label class="inline">Kunci
-          <input id="chat-kunci" type="text" value="KRIPTOGRAFI" autocomplete="off">
-        </label>
+        <p class="catatan-chat">HP <b>Enkripsi</b> mengirim plainteks, HP <b>Dekripsi</b> mengirim
+          cipherteks. Proses enkripsi/dekripsi dianimasikan di panel tengah.</p>
       </div>
     </div>
 
     <p id="chat-galat" class="galat" role="alert" tabindex="-1" hidden></p>
 
     <div class="panggung-baris">
-      <!-- ============ HP KIRI: PENGIRIM ============ -->
+      <!-- ============ HP KIRI: ENKRIPSI ============ -->
       <div class="hp">
         <div class="hp-layar">
           <div class="hp-kepala">
-            <span class="hp-avatar">A</span>
+            <span class="hp-avatar">E</span>
             <div class="hp-nama">
-              <b id="hp-kiri-nama">Anonim</b>
-              <small>terhubung</small>
+              <b>Enkripsi</b>
+              <small>plainteks</small>
             </div>
             <svg class="hp-ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>
           </div>
           <div id="hp-kiri-pesan" class="hp-pesan" aria-live="polite"></div>
           <div class="hp-kirim">
-            <textarea id="chat-teks" rows="1" placeholder="Tulis pesan"></textarea>
-            <button id="chat-kirim" class="hp-kirim-btn ikon" title="Kirim" aria-label="Kirim pesan terenkripsi">
+            <textarea id="kiri-teks" rows="1" placeholder="Tulis plainteks"></textarea>
+            <button id="kiri-kirim" class="hp-kirim-btn ikon" title="Kirim plainteks" aria-label="Kirim plainteks">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
             </button>
           </div>
         </div>
       </div>
 
-      <!-- ============ TENGAH: PROSES KRIPTO ============ -->
+      <!-- ============ TENGAH: KUNCI + PROSES KRIPTO ============ -->
       <div class="proses">
+        <label class="kunci-kartu"><span>Kunci</span>
+          <input id="kunci" type="text" value="KRIPTOGRAFI" autocomplete="off">
+        </label>
         <div class="proses-kepala">
           <span id="proses-judul" class="proses-judul">Menunggu</span>
           <span id="proses-fase" class="proses-fase">0 / 0</span>
@@ -145,22 +69,27 @@
           <span class="proses-label">Hasil</span>
           <code id="proses-hasil" class="proses-hasil">—</code>
         </div>
-        <p id="proses-teks" class="proses-teks">Kirim pesan atau tekan Buka pada pesan masuk untuk melihat prosesnya.</p>
+        <p id="proses-teks" class="proses-teks">Ketik pesan di salah satu HP untuk melihat prosesnya.</p>
       </div>
 
-      <!-- ============ HP KANAN: PENERIMA ============ -->
+      <!-- ============ HP KANAN: DEKRIPSI ============ -->
       <div class="hp">
         <div class="hp-layar">
           <div class="hp-kepala">
-            <span class="hp-avatar hp-avatar-b">P</span>
+            <span class="hp-avatar hp-avatar-b">D</span>
             <div class="hp-nama">
-              <b>Penerima</b>
-              <small>terhubung</small>
+              <b>Dekripsi</b>
+              <small>cipherteks</small>
             </div>
             <svg class="hp-ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a5 5 0 0 0-5 5v3a5 5 0 0 0 10 0V7a5 5 0 0 0-5-5Z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/></svg>
           </div>
           <div id="hp-kanan-pesan" class="hp-pesan" aria-live="polite"></div>
-          <div class="hp-kaki">Diterima dalam bentuk cipherteks</div>
+          <div class="hp-kirim">
+            <textarea id="kanan-teks" rows="1" placeholder="Tulis cipherteks"></textarea>
+            <button id="kanan-kirim" class="hp-kirim-btn ikon" title="Kirim cipherteks" aria-label="Kirim cipherteks">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+            </button>
+          </div>
         </div>
       </div>
     </div>

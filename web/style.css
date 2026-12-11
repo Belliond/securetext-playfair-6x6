@@ -71,20 +71,7 @@ body{
 }
 
 /* ---------------- Kerangka ---------------- */
-main{
-  display:grid;
-  grid-template-columns:340px 1fr 1fr;
-  gap:16px;
-  padding:16px;
-  max-width:1500px;
-  margin:0 auto;
-  align-items:start;
-}
-.panel.kontrol{grid-row:1 / span 2;align-self:stretch}
-.panel.hasil{grid-column:2 / 4}
-.panel.matriks{grid-column:2}
-.panel.langkah{grid-column:3}
-.panel.panggung{grid-column:1 / -1}
+main{padding:16px;max-width:1120px;margin:0 auto}
 
 .panel{
   background:var(--panel);
@@ -129,25 +116,6 @@ input[type=text]:focus,textarea:focus{
   box-shadow:0 0 0 3px var(--aksen-lembut);
 }
 
-.mode{display:flex;gap:8px;margin-bottom:14px}
-.mode label{
-  display:flex;
-  flex:1;
-  align-items:center;
-  justify-content:center;
-  gap:8px;
-  margin:0;
-  background:var(--panel2);
-  border:1px solid var(--garis);
-  border-radius:10px;
-  padding:9px 14px;
-  cursor:pointer;
-  color:var(--teks);
-  transition:border-color .18s,background .18s;
-}
-.mode label:hover{border-color:var(--garis-terang)}
-.mode label:has(input:checked){border-color:var(--aksen);background:var(--aksen-lembut);color:#dcfce7}
-
 /* ---------------- Tombol ---------------- */
 button{
   display:inline-flex;
@@ -166,22 +134,10 @@ button{
 }
 button:hover{border-color:var(--garis-terang);background:#2b3750}
 button:active{transform:translateY(1px)}
-button.utama{
-  width:100%;
-  background:var(--aksen);
-  border-color:var(--aksen);
-  color:var(--on-aksen);
-  font-weight:600;
-  padding:11px;
-}
-button.utama:hover{background:#1eb455;border-color:#1eb455}
 button.kecil{padding:6px 11px;font-size:13px}
 button:disabled{opacity:.45;cursor:not-allowed}
 
 .ikon svg{width:18px;height:18px;display:block}
-.ikon svg.ikon-jeda{display:none}
-#putar.memutar .ikon-putar{display:none}
-#putar.memutar .ikon-jeda{display:block}
 
 .galat{
   color:#fecaca;
@@ -191,24 +147,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
   padding:10px 12px;
   margin:12px 0 0;
   font-size:13px;
-}
-
-/* ---------------- Hasil ---------------- */
-.baris-hasil{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.baris-hasil > div{min-width:0}
-.baris-hasil + .baris-hasil{margin-top:16px}
-.kotak-hasil{
-  display:block;
-  background:#111a2e;
-  border:1px solid var(--garis);
-  border-radius:10px;
-  padding:11px 13px;
-  font-family:var(--mono);
-  font-size:14px;
-  letter-spacing:.4px;
-  color:var(--aksen);
-  word-break:break-all;
-  min-height:44px;
 }
 
 /* ---------------- Matriks ---------------- */
@@ -246,10 +184,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
   box-shadow:0 0 0 3px rgba(34,197,94,.12);
 }
 
-/* ---------------- Pemutar langkah ---------------- */
-.pemutar{display:flex;align-items:center;gap:8px;margin-bottom:14px}
-.penghitung{margin-left:auto;color:var(--redup);font-family:var(--mono);font-size:13px}
-.penjelasan{color:var(--redup);min-height:44px}
 .strip{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
 .pas{
   font-family:var(--mono);
@@ -262,16 +196,12 @@ button:disabled{opacity:.45;cursor:not-allowed}
 }
 .pas.aktif{border-color:var(--aksen);background:var(--aksen-lembut)}
 .filler{color:var(--filler);font-weight:700}
-#sorot{font-family:var(--mono);font-size:15px;color:var(--aksen);min-height:24px}
 
 /* ---------------- Ruang chat: 2 HP + panel proses ---------------- */
 .panggung-kepala{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
 .panggung-kepala > div{min-width:0}
 .panggung-kepala h2{margin-bottom:6px}
 .catatan-chat{margin:0;color:var(--redup);font-size:13px;max-width:72ch}
-.panggung-setel{display:flex;gap:14px;flex-wrap:wrap}
-.panggung-setel label.inline{margin:0;font-size:12px}
-.panggung-setel input[type=text]{width:150px;margin-top:4px;padding:7px 10px;font-size:13px}
 
 .panggung-baris{
   display:grid;
@@ -289,7 +219,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   box-shadow:0 12px 30px rgba(0,0,0,.5);
   overflow:hidden;
 }
-.hp-layar{display:flex;flex-direction:column;height:520px;background:#0b141a}
+.hp-layar{display:flex;flex-direction:column;height:560px;background:#0b141a}
 .hp-kepala{
   display:flex;align-items:center;gap:10px;
   padding:10px 12px;background:#1f2c34;border-bottom:1px solid #0b141a;
@@ -333,7 +263,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   border-radius:999px;background:#111b21;border:1px solid #2a3942;color:#e9edef;
 }
 .gelembung .buka:hover{background:#0b141a;border-color:var(--aksen);color:#bbf7d0}
-.gelembung .terang{font-family:var(--sans);font-size:14px;color:#e9edef}
+.gelembung .terang{display:block;font-family:var(--sans);font-size:14px;color:#e9edef;margin-top:4px}
 
 .hp-kirim{display:flex;gap:8px;align-items:flex-end;padding:8px;background:#1f2c34}
 .hp-kirim textarea{
@@ -349,7 +279,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
   background:var(--aksen);border-color:var(--aksen);color:var(--on-aksen);
 }
 .hp-kirim-btn:hover{background:#1eb455;border-color:#1eb455}
-.hp-kaki{padding:8px 12px;background:#1f2c34;border-top:1px solid #0b141a;color:#8696a0;font-size:11px;text-align:center}
 
 /* --- Panel proses (tengah) --- */
 .proses{
@@ -357,9 +286,17 @@ button:disabled{opacity:.45;cursor:not-allowed}
   border:1px solid var(--garis);
   border-radius:var(--r);
   padding:14px;
-  min-height:520px;
+  min-height:560px;
   display:flex;flex-direction:column;gap:12px;
 }
+.kunci-kartu{
+  display:flex;align-items:center;gap:10px;
+  margin:0;
+  background:#111a2e;border:1px solid var(--garis);border-radius:10px;
+  padding:8px 10px;
+}
+.kunci-kartu > span{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--redup)}
+.kunci-kartu input[type=text]{margin:0;padding:7px 10px;font-size:13px;flex:1;min-width:0}
 .proses-kepala{display:flex;justify-content:space-between;align-items:center}
 .proses-judul{font-size:14px;font-weight:600;color:var(--teks)}
 .proses-fase{font-family:var(--mono);font-size:12px;color:var(--redup)}
@@ -391,23 +328,14 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
 /* ---------------- Responsif ---------------- */
 @media (max-width:1080px){
-  main{grid-template-columns:1fr}
-  .panel.kontrol,.panel.hasil,.panel.matriks,.panel.langkah,.panel.panggung{
-    grid-column:1 / -1;
-    grid-row:auto;
-  }
   .panggung-baris{grid-template-columns:1fr}
   .hp{max-width:340px;margin:0 auto;width:100%}
+  .proses{min-height:0}
 }
 @media (max-width:460px){
-  main{padding:12px;gap:12px}
+  main{padding:12px}
   .topbar{padding:14px 16px}
   .topbar h1{font-size:20px}
   .topbar p{font-size:12px}
   .panel{padding:14px}
-  .panel.matriks .grid{grid-template-columns:repeat(6,46px);grid-auto-rows:46px}
-  .panel.matriks .sel{width:46px;height:46px;font-size:17px}
-  .panggung-setel{width:100%}
-  .panggung-setel label.inline{flex:1 1 130px}
-  .panggung-setel input[type=text]{width:100%}
 }

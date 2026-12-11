@@ -191,6 +191,25 @@ class TestChat(unittest.TestCase):
         with self.assertRaises(ValueError):
             server.baca_pesan(999, KUNCI)
 
+    def test_simpan_dekripsi_memakai_metadata_kembar(self):
+        import server
+        terang = server.simpan_pesan("Enkripsi", "Halo, Dunia!", KUNCI)
+        sandi = server.simpan_pesan("Dekripsi", "SHNPFXJODS", KUNCI, "dekripsi")
+        self.assertEqual(sandi["cipherteks"], "SHNPFXJODS")
+        self.assertEqual(sandi["metadata"], terang["metadata"])
+        self.assertEqual(server.baca_pesan(sandi["id"], KUNCI), "Halo, Dunia!")
+
+    def test_simpan_dekripsi_tanpa_kembar(self):
+        import server
+        p = server.simpan_pesan("Dekripsi", "cf nvn pdx", KUNCI, "dekripsi")
+        self.assertEqual(p["cipherteks"], "CFNVNPDX")
+        self.assertEqual(p["metadata"], server.METADATA_KOSONG)
+
+    def test_simpan_dekripsi_ganjil_ditolak(self):
+        import server
+        with self.assertRaises(ValueError):
+            server.simpan_pesan("Dekripsi", "ABC", KUNCI, "dekripsi")
+
 
 class TestLaporan(unittest.TestCase):
     def test_dokumen_dibuat(self):
