@@ -123,7 +123,9 @@ function renderLangkah(i) {
 // ---------------------------------------------------------------------------
 
 function setPutar(aktif) {
-  el("putar").textContent = aktif ? "\u23F8" : "\u25B6";
+  const t = el("putar");
+  t.classList.toggle("memutar", aktif);
+  t.setAttribute("aria-label", aktif ? "Jeda langkah" : "Putar langkah");
 }
 
 function hentikan() {
