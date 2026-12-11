@@ -84,7 +84,7 @@ main{
 .panel.hasil{grid-column:2 / 4}
 .panel.matriks{grid-column:2}
 .panel.langkah{grid-column:3}
-.panel.chat{grid-column:1 / -1}
+.panel.panggung{grid-column:1 / -1}
 
 .panel{
   background:var(--panel);
@@ -264,38 +264,116 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .filler{color:var(--filler);font-weight:700}
 #sorot{font-family:var(--mono);font-size:15px;color:var(--aksen);min-height:24px}
 
-/* ---------------- Ruang chat ---------------- */
-.chat-kepala{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.chat-kepala > div{min-width:0}
-.chat-kepala h2{margin-bottom:0}
-.catatan-chat{margin:6px 0 14px;color:var(--redup);font-size:13px}
-.chat-baris{display:flex;gap:14px;flex-wrap:wrap}
-.chat-baris label{flex:1 1 180px;min-width:0}
-.chat-kirim{display:flex;gap:10px;align-items:stretch}
-.chat-kirim textarea{flex:1;min-width:0;margin-top:0}
-.chat-kirim button.utama{width:auto;white-space:nowrap;padding:11px 18px}
-.chat-daftar{margin-top:16px;display:flex;flex-direction:column;gap:10px}
-.pesan-kotak{background:var(--panel2);border:1px solid var(--garis);border-radius:10px;padding:11px 13px}
-.pesan-isi{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.pesan-isi > div{min-width:0}
-.pesan-kepala{font-size:13px;font-weight:500;color:var(--redup)}
-.pesan-kode{
-  display:block;
-  margin:6px 0 0;
-  font-family:var(--mono);
-  font-size:14px;
-  color:var(--filler);
-  word-break:break-all;
+/* ---------------- Ruang chat: 2 HP + panel proses ---------------- */
+.panggung-kepala{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.panggung-kepala > div{min-width:0}
+.panggung-kepala h2{margin-bottom:6px}
+.catatan-chat{margin:0;color:var(--redup);font-size:13px;max-width:72ch}
+.panggung-setel{display:flex;gap:14px;flex-wrap:wrap}
+.panggung-setel label.inline{margin:0;font-size:12px}
+.panggung-setel input[type=text]{width:150px;margin-top:4px;padding:7px 10px;font-size:13px}
+
+.panggung-baris{
+  display:grid;
+  grid-template-columns:300px minmax(0,1fr) 300px;
+  gap:16px;
+  align-items:start;
+  margin-top:16px;
 }
-.pesan-terang{
-  display:block;
-  margin:6px 0 0;
-  font-family:var(--mono);
-  font-size:14px;
-  color:var(--aksen);
-  word-break:break-all;
+
+/* --- Bingkai HP --- */
+.hp{
+  border:9px solid #05080f;
+  border-radius:30px;
+  background:#0b141a;
+  box-shadow:0 12px 30px rgba(0,0,0,.5);
+  overflow:hidden;
 }
-.pesan-kosong{color:var(--redup);font-size:13px}
+.hp-layar{display:flex;flex-direction:column;height:520px;background:#0b141a}
+.hp-kepala{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;background:#1f2c34;border-bottom:1px solid #0b141a;
+}
+.hp-avatar{
+  width:34px;height:34px;border-radius:50%;flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--aksen);color:var(--on-aksen);font-weight:700;font-size:14px;
+}
+.hp-avatar-b{background:var(--biru);color:#062033}
+.hp-nama{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.hp-nama b{font-size:14px;color:#e9edef;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hp-nama small{font-size:11px;color:#8696a0}
+.hp-ikon{width:18px;height:18px;margin-left:auto;color:#8696a0;flex:0 0 auto}
+.hp-pesan{
+  flex:1;overflow-y:auto;padding:12px;
+  display:flex;flex-direction:column;gap:8px;
+  background:radial-gradient(rgba(255,255,255,.025) 1px, transparent 1px) 0 0/18px 18px,#0b141a;
+}
+.hp-pesan::-webkit-scrollbar{width:8px}
+.hp-pesan::-webkit-scrollbar-thumb{background:#2a3942;border-radius:8px}
+.hp-kosong{color:#8696a0;font-size:12px;text-align:center;margin:auto 0}
+
+.gelembung{
+  max-width:84%;
+  padding:7px 10px;
+  border-radius:10px;
+  font-size:14px;
+  line-height:1.4;
+  word-break:break-word;
+  box-shadow:0 1px 1px rgba(0,0,0,.25);
+}
+.gelembung.keluar{align-self:flex-end;background:#005c4b;border-top-right-radius:3px;color:#e9edef}
+.gelembung.masuk{align-self:flex-start;background:#202c33;border-top-left-radius:3px;color:#e9edef}
+.gelembung code{font-family:var(--mono);font-size:13px;word-break:break-all}
+.gelembung.keluar code{color:#d1fae5}
+.gelembung.masuk code{color:#7dd3fc}
+.gelembung .jam{display:block;text-align:right;font-size:10px;color:#8696a0;margin-top:3px}
+.gelembung .buka{
+  display:block;margin-top:6px;font-size:12px;padding:4px 12px;
+  border-radius:999px;background:#111b21;border:1px solid #2a3942;color:#e9edef;
+}
+.gelembung .buka:hover{background:#0b141a;border-color:var(--aksen);color:#bbf7d0}
+.gelembung .terang{font-family:var(--sans);font-size:14px;color:#e9edef}
+
+.hp-kirim{display:flex;gap:8px;align-items:flex-end;padding:8px;background:#1f2c34}
+.hp-kirim textarea{
+  flex:1;min-width:0;margin:0;max-height:84px;
+  border-radius:20px;padding:10px 15px;
+  background:#2a3942;border:1px solid #2a3942;
+  font-family:var(--sans);font-size:14px;color:#e9edef;resize:none;
+}
+.hp-kirim textarea::placeholder{color:#8696a0}
+.hp-kirim textarea:focus{border-color:var(--aksen);background:#2a3942;box-shadow:none}
+.hp-kirim-btn{
+  width:44px;height:44px;flex:0 0 auto;padding:0;border-radius:50%;
+  background:var(--aksen);border-color:var(--aksen);color:var(--on-aksen);
+}
+.hp-kirim-btn:hover{background:#1eb455;border-color:#1eb455}
+.hp-kaki{padding:8px 12px;background:#1f2c34;border-top:1px solid #0b141a;color:#8696a0;font-size:11px;text-align:center}
+
+/* --- Panel proses (tengah) --- */
+.proses{
+  background:var(--panel2);
+  border:1px solid var(--garis);
+  border-radius:var(--r);
+  padding:14px;
+  min-height:520px;
+  display:flex;flex-direction:column;gap:12px;
+}
+.proses-kepala{display:flex;justify-content:space-between;align-items:center}
+.proses-judul{font-size:14px;font-weight:600;color:var(--teks)}
+.proses-fase{font-family:var(--mono);font-size:12px;color:var(--redup)}
+.grid-kecil{grid-template-columns:repeat(6,38px);grid-auto-rows:38px;gap:5px;margin:0 auto}
+.grid-kecil .sel{width:38px;height:38px;font-size:15px;border-radius:8px}
+.proses-hasil-baris{display:flex;flex-direction:column;gap:4px}
+.proses-label{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--redup)}
+.proses-hasil{
+  display:block;padding:9px 11px;
+  font-family:var(--mono);font-size:14px;color:var(--aksen);
+  background:#111a2e;border:1px solid var(--garis);border-radius:8px;
+  word-break:break-all;min-height:40px;
+}
+.proses-teks{margin:auto 0 0;color:var(--redup);font-size:13px}
 
 /* ---------------- Aksesibilitas ---------------- */
 @media (prefers-reduced-motion: reduce){
@@ -309,10 +387,12 @@ button:disabled{opacity:.45;cursor:not-allowed}
 /* ---------------- Responsif ---------------- */
 @media (max-width:1080px){
   main{grid-template-columns:1fr}
-  .panel.kontrol,.panel.hasil,.panel.matriks,.panel.langkah,.panel.chat{
+  .panel.kontrol,.panel.hasil,.panel.matriks,.panel.langkah,.panel.panggung{
     grid-column:1 / -1;
     grid-row:auto;
   }
+  .panggung-baris{grid-template-columns:1fr}
+  .hp{max-width:340px;margin:0 auto;width:100%}
 }
 @media (max-width:460px){
   main{padding:12px;gap:12px}
@@ -320,9 +400,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
   .topbar h1{font-size:20px}
   .topbar p{font-size:12px}
   .panel{padding:14px}
-  .grid{grid-template-columns:repeat(6,46px);grid-auto-rows:46px}
-  .sel{width:46px;height:46px;font-size:17px}
-  .chat-baris{flex-direction:column;gap:0}
-  .chat-kirim{flex-direction:column}
-  .chat-kirim button.utama{width:100%}
+  .panel.matriks .grid{grid-template-columns:repeat(6,46px);grid-auto-rows:46px}
+  .panel.matriks .sel{width:46px;height:46px;font-size:17px}
+  .panggung-setel{width:100%}
+  .panggung-setel label.inline{flex:1 1 130px}
+  .panggung-setel input[type=text]{width:100%}
 }

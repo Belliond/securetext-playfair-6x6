@@ -38,10 +38,10 @@ function tampilkanGalat(pesan) {
 // Render
 // ---------------------------------------------------------------------------
 
-function renderGrid(matriks, frame) {
+function renderGrid(matriks, frame, wadah) {
   const posSorot = kumpulanSel(frame ? frame.pos_sel : []);
   const posHasil = kumpulanSel(frame ? frame.pos_hasil : []);
-  const grid = el("grid");
+  const grid = wadah || el("grid");
   grid.innerHTML = "";
   matriks.forEach((ch, i) => {
     const d = document.createElement("div");
@@ -53,9 +53,9 @@ function renderGrid(matriks, frame) {
   });
 }
 
-function renderStrip(frame) {
-  const wadah = el("pasangan");
-  wadah.innerHTML = "";
+function renderStrip(frame, wadah) {
+  const kotak = wadah || el("pasangan");
+  kotak.innerHTML = "";
   if (!frame || !frame.pasangan || !frame.pasangan.length) return;
 
   const aktif = new Set(frame.sorot_pasangan || []);
@@ -71,7 +71,7 @@ function renderStrip(frame) {
       if (fillerSet.has(gi)) span.className = "filler";
       div.appendChild(span);
     });
-    wadah.appendChild(div);
+    kotak.appendChild(div);
   });
 }
 
@@ -208,6 +208,7 @@ async function proses() {
     state.data = data;
     const cocok = location.hash.match(/^#(\d+)$/);
     renderLangkah(cocok ? parseInt(cocok[1], 10) : 0);
+    tampilkanIdle();
   } catch (e) {
     tampilkanGalat("Gagal menghubungi server: " + e.message);
   } finally {
@@ -249,8 +250,13 @@ async function salin(idTombol, idTeks) {
 }
 
 // ---------------------------------------------------------------------------
-// Ruang chat
+// Ruang chat: dua HP ala WhatsApp + animasi proses di tengah
 // ---------------------------------------------------------------------------
+
+const terangLokal = new Map(); // id -> plainteks yang diketahui peramban ini
+const dibukaLokal = new Map(); // id -> plainteks hasil "Buka" di peramban ini
+const panggung = { data: null, index: 0, timer: null, selesai: null };
+const kurangiGerak = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 function tampilkanGalatChat(pesan) {
   const g = el("chat-galat");
@@ -268,49 +274,137 @@ function waktuSingkat(s) {
   return d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
 }
 
-function renderPesan(daftar) {
-  const wadah = el("chat-daftar");
-  const tanda = daftar.map((m) => m.id).join(",");
-  if (tanda === state.tandaChat && wadah.childElementCount) return;
-  state.tandaChat = tanda;
+// --- animasi proses (panel tengah) ----------------------------------------
+
+function hasilSejauh(d, sampai) {
+  let s = "";
+  for (let k = 0; k <= sampai; k++) {
+    const f = d.langkah[k];
+    if (f.fase === "aturan" && f.hasil && f.hasil.length === 2) s += f.hasil.join("");
+  }
+  return s;
+}
+
+function gambarPanggung(i) {
+  const d = panggung.data;
+  panggung.index = Math.max(0, Math.min(i, d.langkah.length - 1));
+  const frame = d.langkah[panggung.index];
+
+  el("proses-judul").textContent = frame.judul;
+  el("proses-fase").textContent = `${panggung.index + 1} / ${d.langkah.length}`;
+  el("proses-teks").textContent = frame.penjelasan;
+  renderGrid(d.matriks, frame, el("proses-grid"));
+  renderStrip(frame, el("proses-pasangan"));
+  el("proses-hasil").textContent =
+    frame.fase === "selesai" ? d.hasil : (hasilSejauh(d, panggung.index) || "\u2014");
+}
+
+function tampilkanIdle() {
+  if (panggung.timer || panggung.selesai || !state.data) return;
+  panggung.data = null;
+  el("proses-judul").textContent = "Menunggu";
+  el("proses-fase").textContent = "0 / 0";
+  el("proses-hasil").textContent = "\u2014";
+  el("proses-teks").textContent =
+    "Kirim pesan atau tekan Buka pada pesan masuk untuk melihat prosesnya.";
+  renderGrid(state.data.matriks, null, el("proses-grid"));
+  renderStrip(null, el("proses-pasangan"));
+}
+
+function selesaikanPanggung() {
+  clearInterval(panggung.timer);
+  panggung.timer = null;
+  const cb = panggung.selesai;
+  panggung.selesai = null;
+  if (cb) cb();
+}
+
+function mulaiProses(data, saatSelesai) {
+  if (panggung.selesai) selesaikanPanggung();
+  panggung.data = data;
+  panggung.selesai = saatSelesai || null;
+
+  if (kurangiGerak.matches) {
+    gambarPanggung(data.langkah.length - 1);
+    selesaikanPanggung();
+    return;
+  }
+  gambarPanggung(0);
+  let i = 0;
+  panggung.timer = setInterval(() => {
+    i += 1;
+    if (i >= panggung.data.langkah.length) {
+      selesaikanPanggung();
+      return;
+    }
+    gambarPanggung(i);
+  }, 320);
+}
+
+// --- gelembung HP ---------------------------------------------------------
+
+function gelembungKeluar(m, teks) {
+  const div = document.createElement("div");
+  div.className = "gelembung keluar";
+  const isi = document.createElement("span");
+  isi.className = "terang";
+  isi.textContent = teks;
+  div.appendChild(isi);
+  const jam = document.createElement("span");
+  jam.className = "jam";
+  jam.textContent = `${waktuSingkat(m.waktu)} \u2713\u2713`;
+  div.appendChild(jam);
+  return div;
+}
+
+function gelembungMasuk(m) {
+  const div = document.createElement("div");
+  div.className = "gelembung masuk";
+  if (dibukaLokal.has(m.id)) {
+    const isi = document.createElement("span");
+    isi.className = "terang";
+    isi.textContent = dibukaLokal.get(m.id);
+    div.appendChild(isi);
+  } else {
+    const kode = document.createElement("code");
+    kode.textContent = m.cipherteks;
+    div.appendChild(kode);
+    const buka = document.createElement("button");
+    buka.type = "button";
+    buka.className = "buka";
+    buka.textContent = "Buka";
+    buka.addEventListener("click", () => bukaPesan(m));
+    div.appendChild(buka);
+  }
+  const jam = document.createElement("span");
+  jam.className = "jam";
+  jam.textContent = waktuSingkat(m.waktu);
+  div.appendChild(jam);
+  return div;
+}
+
+function isiHP(wadah, daftar, bikin, kosong) {
   wadah.innerHTML = "";
   if (!daftar.length) {
     const p = document.createElement("p");
-    p.className = "pesan-kosong";
-    p.textContent = "Belum ada pesan. Kirim yang pertama.";
+    p.className = "hp-kosong";
+    p.textContent = kosong;
     wadah.appendChild(p);
     return;
   }
-
-  daftar.forEach((m) => {
-    const kotak = document.createElement("div");
-    kotak.className = "pesan-kotak";
-
-    const kepala = document.createElement("div");
-    kepala.className = "pesan-kepala";
-    kepala.textContent = `${m.pengirim} \u00b7 ${waktuSingkat(m.waktu)}`;
-
-    const kode = document.createElement("code");
-    kode.className = "pesan-kode";
-    kode.textContent = m.cipherteks;
-
-    const baris = document.createElement("div");
-    baris.className = "pesan-isi";
-    const kiri = document.createElement("div");
-    kiri.appendChild(kepala);
-    kiri.appendChild(kode);
-
-    const tombol = document.createElement("button");
-    tombol.className = "kecil";
-    tombol.textContent = "Baca";
-    tombol.addEventListener("click", () => bacaSatuPesan(m.id, kiri));
-
-    baris.appendChild(kiri);
-    baris.appendChild(tombol);
-    kotak.appendChild(baris);
-    wadah.appendChild(kotak);
-  });
+  daftar.forEach((m) => wadah.appendChild(bikin(m)));
+  wadah.scrollTop = wadah.scrollHeight;
 }
+
+function gambarChat(daftar) {
+  isiHP(el("hp-kiri-pesan"), daftar,
+    (m) => gelembungKeluar(m, terangLokal.has(m.id) ? terangLokal.get(m.id) : m.cipherteks),
+    "Belum ada pesan. Kirim yang pertama.");
+  isiHP(el("hp-kanan-pesan"), daftar, gelembungMasuk,
+    "Menunggu pesan masuk.");
+}
+
+// --- muat, kirim, buka ----------------------------------------------------
 
 async function muatPesan() {
   tampilkanGalatChat("");
@@ -321,7 +415,12 @@ async function muatPesan() {
       tampilkanGalatChat(data.galat || "Gagal memuat pesan.");
       return;
     }
-    renderPesan(data.pesan || []);
+    const daftar = data.pesan || [];
+    const tanda = daftar.map((m) => m.id).join(",") + "|" +
+      [...dibukaLokal.keys()].join(",");
+    if (tanda === state.tandaChat) return;
+    state.tandaChat = tanda;
+    gambarChat(daftar);
   } catch (e) {
     tampilkanGalatChat("Gagal menghubungi server: " + e.message);
   }
@@ -334,25 +433,39 @@ async function kirimPesan() {
     tampilkanGalatChat("Tulis pesan terlebih dahulu.");
     return;
   }
-
+  const kunci = el("chat-kunci").value;
   el("chat-kirim").disabled = true;
   try {
-    const resp = await fetch("/api/kirim", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        pengirim: el("chat-nama").value,
-        teks,
-        kunci: el("chat-kunci").value,
+    const [respKirim, respProses] = await Promise.all([
+      fetch("/api/kirim", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pengirim: el("chat-nama").value, teks, kunci }),
       }),
-    });
-    const data = await resp.json();
-    if (!resp.ok) {
-      tampilkanGalatChat(data.galat || "Gagal mengirim pesan.");
+      fetch("/api/proses", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode: "enkripsi", kunci, teks }),
+      }),
+    ]);
+
+    const kirim = await respKirim.json();
+    if (!respKirim.ok) {
+      tampilkanGalatChat(kirim.galat || "Gagal mengirim pesan.");
       return;
     }
+
+    const proses = await respProses.json();
     el("chat-teks").value = "";
-    await muatPesan();
+    const tampilkan = () => {
+      terangLokal.set(kirim.id, teks);
+      return muatPesan();
+    };
+    if (respProses.ok) {
+      mulaiProses(proses, tampilkan);
+    } else {
+      await tampilkan();
+    }
   } catch (e) {
     tampilkanGalatChat("Gagal menghubungi server: " + e.message);
   } finally {
@@ -360,27 +473,26 @@ async function kirimPesan() {
   }
 }
 
-async function bacaSatuPesan(id, kiri) {
-  const ada = kiri.querySelector(".pesan-terang");
-  if (ada) ada.remove();
-
+async function bukaPesan(m) {
+  tampilkanGalatChat("");
+  const kunci = el("chat-kunci").value;
   try {
-    const resp = await fetch("/api/baca", {
+    const resp = await fetch("/api/proses", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, kunci: el("chat-kunci").value }),
+      body: JSON.stringify({
+        mode: "dekripsi", kunci, teks: m.cipherteks, metadata: m.metadata,
+      }),
     });
     const data = await resp.json();
-
-    const baris = document.createElement("span");
     if (!resp.ok) {
-      baris.className = "pesan-kode";
-      baris.textContent = "[" + (data.galat || "gagal dibaca") + "]";
-    } else {
-      baris.className = "pesan-terang";
-      baris.textContent = data.teks;
+      tampilkanGalatChat(data.galat || "Gagal mendekripsi pesan.");
+      return;
     }
-    kiri.appendChild(baris);
+    mulaiProses(data, () => {
+      dibukaLokal.set(m.id, data.hasil);
+      return muatPesan();
+    });
   } catch (e) {
     tampilkanGalatChat("Gagal menghubungi server: " + e.message);
   }
@@ -399,8 +511,11 @@ el("putar").addEventListener("click", putar);
 el("salin-hasil").addEventListener("click", () => salin("salin-hasil", "teks-hasil"));
 el("salin-meta").addEventListener("click", () => salin("salin-meta", "metadata-out"));
 
+const namaKiri = el("chat-nama");
+namaKiri.addEventListener("input", () => {
+  el("hp-kiri-nama").textContent = namaKiri.value.trim() || "Anonim";
+});
 el("chat-kirim").addEventListener("click", kirimPesan);
-el("chat-muat").addEventListener("click", muatPesan);
 el("chat-teks").addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.shiftKey) {
     e.preventDefault();
