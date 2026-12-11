@@ -186,10 +186,10 @@ function mulaiProses(data, saatSelesai) {
 // Gelembung HP
 // ---------------------------------------------------------------------------
 
-function jamSpan(m) {
+function jamSpan(m, keluar) {
   const jam = document.createElement("span");
   jam.className = "jam";
-  jam.textContent = waktuSingkat(m.waktu);
+  jam.textContent = waktuSingkat(m.waktu) + (keluar ? " \u2713\u2713" : "");
   return jam;
 }
 
@@ -201,7 +201,7 @@ function gelembungTerang(m) {
   isi.className = "terang";
   isi.textContent = terangLokal.get(m.id) ?? "\u2026";
   div.appendChild(isi);
-  div.appendChild(jamSpan(m));
+  div.appendChild(jamSpan(m, m.pengirim === KIRI));
   return div;
 }
 
@@ -221,11 +221,15 @@ function gelembungSandi(m) {
     const buka = document.createElement("button");
     buka.type = "button";
     buka.className = "buka";
-    buka.textContent = "Buka";
+    buka.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>' +
+      "Buka";
     buka.addEventListener("click", () => bukaPesan(m));
     div.appendChild(buka);
   }
-  div.appendChild(jamSpan(m));
+  div.appendChild(jamSpan(m, m.pengirim === KANAN));
   return div;
 }
 
@@ -399,6 +403,19 @@ async function bukaPesan(m) {
 // ---------------------------------------------------------------------------
 // Inisialisasi
 // ---------------------------------------------------------------------------
+
+el("salin-hasil").addEventListener("click", async () => {
+  const teks = el("proses-hasil").textContent;
+  if (!teks || teks === "\u2014") return;
+  try {
+    await navigator.clipboard.writeText(teks);
+    const b = el("salin-hasil");
+    b.classList.add("tersalin");
+    setTimeout(() => b.classList.remove("tersalin"), 900);
+  } catch (e) {
+    /* abaikan */
+  }
+});
 
 el("kiri-kirim").addEventListener("click", () => kirim("kiri"));
 el("kanan-kirim").addEventListener("click", () => kirim("kanan"));
