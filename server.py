@@ -35,8 +35,8 @@ from urllib.parse import unquote, urlparse
 from jejak import buat_jejak
 from securetext import SecureText
 
-HOST = "127.0.0.1"
-PORT = 8000
+HOST = os.environ.get("HOST", "0.0.0.0")   # 0.0.0.0 agar dapat diakses publik saat hosting
+PORT = int(os.environ.get("PORT", "8000"))
 FOLDER_WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
 BATAS_BADAN = 64 * 1024
 BATAS_PESAN = 200  # jumlah pesan yang disimpan di memori
@@ -310,7 +310,8 @@ def main() -> None:
     print("=" * 66)
     print("  SECURETEXT — Situs Modified Playfair 6 x 6")
     print("=" * 66)
-    print(f"  Buka di peramban : http://{HOST}:{PORT}")
+    tampil = "127.0.0.1" if HOST in ("0.0.0.0", "") else HOST
+    print(f"  Buka di peramban : http://{tampil}:{PORT}")
     print("  Hentikan         : Ctrl + C")
     print()
     try:
