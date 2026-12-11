@@ -75,16 +75,16 @@ function renderStrip(frame, wadah) {
   });
 }
 
-function renderSorot(frame) {
-  const wadah = el("sorot");
-  wadah.innerHTML = "";
+function renderSorot(frame, wadah) {
+  const kotak = wadah || el("sorot");
+  kotak.innerHTML = "";
   if (!frame) return;
   if (frame.masukan && frame.hasil) {
-    wadah.textContent =
+    kotak.textContent =
       `${frame.masukan[0]}${frame.masukan[1]}  \u2192  ${frame.hasil[0]}${frame.hasil[1]}` +
       (frame.aturan ? `   (aturan ${frame.aturan})` : "");
   } else if (frame.result_text) {
-    wadah.textContent = frame.result_text;
+    kotak.textContent = frame.result_text;
   }
 }
 
@@ -295,6 +295,7 @@ function gambarPanggung(i) {
   el("proses-teks").textContent = frame.penjelasan;
   renderGrid(d.matriks, frame, el("proses-grid"));
   renderStrip(frame, el("proses-pasangan"));
+  renderSorot(frame, el("proses-sorot"));
   el("proses-hasil").textContent =
     frame.fase === "selesai" ? d.hasil : (hasilSejauh(d, panggung.index) || "\u2014");
 }
@@ -309,14 +310,40 @@ function tampilkanIdle() {
     "Kirim pesan atau tekan Buka pada pesan masuk untuk melihat prosesnya.";
   renderGrid(state.data.matriks, null, el("proses-grid"));
   renderStrip(null, el("proses-pasangan"));
+  renderSorot(null, el("proses-sorot"));
+}
+
+function jedaFrame(f) {
+  switch (f.fase) {
+    case "aturan": return 1250;
+    case "cari": return 900;
+    case "pisah": return 520;
+    case "selesai": return 1500;
+    case "matriks": return 950;
+    default: return 850;
+  }
 }
 
 function selesaikanPanggung() {
-  clearInterval(panggung.timer);
+  clearTimeout(panggung.timer);
   panggung.timer = null;
   const cb = panggung.selesai;
   panggung.selesai = null;
   if (cb) cb();
+}
+
+function lanjutPanggung() {
+  const d = panggung.data;
+  const f = d.langkah[panggung.index];
+  panggung.timer = setTimeout(() => {
+    panggung.timer = null;
+    if (panggung.index >= d.langkah.length - 1) {
+      selesaikanPanggung();
+      return;
+    }
+    gambarPanggung(panggung.index + 1);
+    lanjutPanggung();
+  }, jedaFrame(f));
 }
 
 function mulaiProses(data, saatSelesai) {
@@ -330,15 +357,7 @@ function mulaiProses(data, saatSelesai) {
     return;
   }
   gambarPanggung(0);
-  let i = 0;
-  panggung.timer = setInterval(() => {
-    i += 1;
-    if (i >= panggung.data.langkah.length) {
-      selesaikanPanggung();
-      return;
-    }
-    gambarPanggung(i);
-  }, 320);
+  lanjutPanggung();
 }
 
 // --- gelembung HP ---------------------------------------------------------
@@ -404,6 +423,27 @@ function gambarChat(daftar) {
     "Menunggu pesan masuk.");
 }
 
+// HP kiri = pengirim: lengkapi plainteks pesan lama dengan membukanya di
+// server (hanya berhasil bila kunci benar). Hasilnya di-cache per id.
+async function lengkapiTerang(daftar) {
+  const kunci = el("chat-kunci").value;
+  const perlu = daftar.filter((m) => !terangLokal.has(m.id));
+  if (!perlu.length) return;
+  await Promise.all(perlu.map(async (m) => {
+    try {
+      const r = await fetch("/api/baca", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: m.id, kunci }),
+      });
+      const j = await r.json();
+      if (r.ok) terangLokal.set(m.id, j.teks);
+    } catch (e) {
+      /* biarkan tampil sebagai cipherteks */
+    }
+  }));
+}
+
 // --- muat, kirim, buka ----------------------------------------------------
 
 async function muatPesan() {
@@ -417,9 +457,10 @@ async function muatPesan() {
     }
     const daftar = data.pesan || [];
     const tanda = daftar.map((m) => m.id).join(",") + "|" +
-      [...dibukaLokal.keys()].join(",");
+      [...dibukaLokal.keys()].join(",") + "|" + el("chat-kunci").value;
     if (tanda === state.tandaChat) return;
     state.tandaChat = tanda;
+    await lengkapiTerang(daftar);
     gambarChat(daftar);
   } catch (e) {
     tampilkanGalatChat("Gagal menghubungi server: " + e.message);

@@ -118,39 +118,74 @@ def buat_jejak(mode: str, kunci: str, teks: str,
             "normalisasi", "Normalisasi teks", " ".join(catatan),
             teks_inti=inti, pad=inti))
 
-        # ---- frame: pasangan + filler ----------------------------------
+        # ---- frame: pasangan + huruf pengisi ---------------------------
         if sisip:
-            ket = (f"Ditemukan {len(sisip)} posisi yang perlu disisipi filler "
-                   f"karena pasangan kembar atau jumlah ganjil.")
+            ket = (f"Ditemukan {len(sisip)} posisi yang perlu disisipi huruf "
+                   f"pengisi (X/Q/Z) karena pasangan kembar atau jumlah "
+                   f"karakter ganjil.")
         else:
             ket = "Tidak ada pasangan kembar dan jumlah karakter genap."
         langkah.append(_frame(
-            "pasangan", "Menyiapkan pasangan dan filler", ket,
+            "pasangan", "Menyiapkan pasangan dan huruf pengisi", ket,
             teks_inti=inti, pad=pad, sisip=sisip, pasangan=pasangan,
             sorot_pad=list(sisip)))
 
-        # ---- frame: satu per pasangan ----------------------------------
+        # ---- frame: memisahkan dua-dua secara bertahap -----------------
+        set_sisip = set(sisip)
+        for i, dua in enumerate(pasangan):
+            mulai = i * 2
+            ada = [p for p in (mulai, mulai + 1) if p in set_sisip]
+            if ada:
+                rinci = (f"Karakter ke-{mulai + 1} dan ke-{mulai + 2} digabung "
+                         f"menjadi '{dua}'. Salah satunya huruf pengisi, jadi "
+                         f"bukan bagian asli teks.")
+            else:
+                rinci = (f"Karakter ke-{mulai + 1} dan ke-{mulai + 2} teks inti "
+                         f"digabung menjadi pasangan '{dua}'.")
+            langkah.append(_frame(
+                "pisah",
+                f"Memisahkan {i + 1}/{len(pasangan)}: {dua}",
+                rinci,
+                teks_inti=inti, pad=pad, pasangan=pasangan[:i + 1],
+                sorot_pasangan=[i], sorot_pad=ada))
+
+        # ---- frame: cari posisi lalu terapkan aturan per pasangan ------
         hasil_bagian: list[str] = []
         for i, (a, b) in enumerate(pasangan):
+            ra, ca = st.posisi[a]
+            rb, cb = st.posisi[b]
+            langkah.append(_frame(
+                "cari",
+                f"Pasangan {i + 1}/{len(pasangan)}: mencari {a}{b} di tabel",
+                f"'{a}' ada di baris {ra + 1}, kolom {ca + 1}. "
+                f"'{b}' ada di baris {rb + 1}, kolom {cb + 1}.",
+                teks_inti=inti, pad=pad, pasangan=pasangan,
+                sorot_pasangan=[i], masukan=[a, b],
+                pos_a=[ra, ca], pos_b=[rb, cb],
+                pos_sel=[[ra, ca], [rb, cb]],
+                result_text=(f"{a} \u2192 baris {ra + 1} kolom {ca + 1}"
+                             f"    {b} \u2192 baris {rb + 1} kolom {cb + 1}")))
+
             aturan, pos_sel = _aturan(st, a, b)
             c1, c2 = st.enkripsi_bigram(a, b)
             langkah.append(_frame(
                 "aturan",
-                f"Pasangan {i + 1}/{len(pasangan)}: {a}{b} -> {c1}{c2}",
+                f"Pasangan {i + 1}/{len(pasangan)}: {a}{b} \u2192 {c1}{c2}",
                 {
                     "baris": f"'{a}' dan '{b}' satu baris, tiap karakter "
-                             f"digeser 1 ke kanan.",
+                             f"digeser 1 sel ke kanan.",
                     "kolom": f"'{a}' dan '{b}' satu kolom, tiap karakter "
-                             f"digeser 1 ke bawah.",
-                    "persegi": f"'{a}' dan '{b}' beda baris dan kolom, "
-                               f"sudut persegi panjang ditukar.",
+                             f"digeser 1 sel ke bawah.",
+                    "persegi": f"'{a}' dan '{b}' beda baris dan kolom; "
+                               f"sudut persegi panjangnya ditukar.",
                 }[aturan],
                 teks_inti=inti, pad=pad, pasangan=pasangan,
                 sorot_pasangan=[i], aturan=aturan,
                 masukan=[a, b], hasil=[c1, c2],
-                pos_a=list(st.posisi[a]), pos_b=list(st.posisi[b]),
+                pos_a=[ra, ca], pos_b=[rb, cb],
                 pos_hasil=[list(st.posisi[c1]), list(st.posisi[c2])],
-                pos_sel=pos_sel))
+                pos_sel=pos_sel,
+                result_text=f"{a}{b} \u2192 {c1}{c2}   (aturan {aturan})"))
             hasil_bagian.append(c1 + c2)
 
         ct = "".join(hasil_bagian)
@@ -206,28 +241,54 @@ def buat_jejak(mode: str, kunci: str, teks: str,
         f"{len(pasangan)} pasangan.",
         teks_inti=bersih, pad=bersih, pasangan=pasangan))
 
+    # ---- frame: memisahkan dua-dua secara bertahap ---------------------
+    for i, dua in enumerate(pasangan):
+        mulai = i * 2
+        langkah.append(_frame(
+            "pisah",
+            f"Memisahkan {i + 1}/{len(pasangan)}: {dua}",
+            f"Karakter ke-{mulai + 1} dan ke-{mulai + 2} cipherteks digabung "
+            f"menjadi pasangan '{dua}'.",
+            teks_inti=bersih, pad=bersih, pasangan=pasangan[:i + 1],
+            sorot_pasangan=[i]))
+
+    # ---- frame: cari posisi lalu terapkan aturan per pasangan ----------
     hasil_bagian = []
     for i, (a, b) in enumerate(pasangan):
+        ra, ca = st.posisi[a]
+        rb, cb = st.posisi[b]
+        langkah.append(_frame(
+            "cari",
+            f"Pasangan {i + 1}/{len(pasangan)}: mencari {a}{b} di tabel",
+            f"'{a}' ada di baris {ra + 1}, kolom {ca + 1}. "
+            f"'{b}' ada di baris {rb + 1}, kolom {cb + 1}.",
+            teks_inti=bersih, pad=bersih, pasangan=pasangan,
+            sorot_pasangan=[i], masukan=[a, b],
+            pos_a=[ra, ca], pos_b=[rb, cb],
+            pos_sel=[[ra, ca], [rb, cb]],
+            result_text=(f"{a} \u2192 baris {ra + 1} kolom {ca + 1}"
+                         f"    {b} \u2192 baris {rb + 1} kolom {cb + 1}")))
+
         aturan, pos_sel = _aturan(st, a, b)
         p1, p2 = st.dekripsi_bigram(a, b)
         langkah.append(_frame(
             "aturan",
-            f"Pasangan {i + 1}/{len(pasangan)}: {a}{b} -> {p1}{p2}",
+            f"Pasangan {i + 1}/{len(pasangan)}: {a}{b} \u2192 {p1}{p2}",
             {
                 "baris": f"'{a}' dan '{b}' satu baris, tiap karakter "
-                         f"digeser 1 ke kiri (kebalikan enkripsi).",
+                         f"digeser 1 sel ke kiri (kebalikan enkripsi).",
                 "kolom": f"'{a}' dan '{b}' satu kolom, tiap karakter "
-                         f"digeser 1 ke atas (kebalikan enkripsi).",
-                "persegi": f"'{a}' dan '{b}' beda baris dan kolom, "
-                           f"sudut persegi panjang ditukar (sama dengan "
-                           f"enkripsi).",
+                         f"digeser 1 sel ke atas (kebalikan enkripsi).",
+                "persegi": f"'{a}' dan '{b}' beda baris dan kolom; sudut "
+                           f"persegi panjangnya ditukar (sama dengan enkripsi).",
             }[aturan],
             teks_inti=bersih, pad=bersih, pasangan=pasangan,
             sorot_pasangan=[i], aturan=aturan,
             masukan=[a, b], hasil=[p1, p2],
-            pos_a=list(st.posisi[a]), pos_b=list(st.posisi[b]),
+            pos_a=[ra, ca], pos_b=[rb, cb],
             pos_hasil=[list(st.posisi[p1]), list(st.posisi[p2])],
-            pos_sel=pos_sel))
+            pos_sel=pos_sel,
+            result_text=f"{a}{b} \u2192 {p1}{p2}   (aturan {aturan})"))
         hasil_bagian.append(p1 + p2)
 
     pad = "".join(hasil_bagian)
