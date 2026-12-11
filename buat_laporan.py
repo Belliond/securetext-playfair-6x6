@@ -363,19 +363,20 @@ def _bab_i():
       "berwenang. Salah satu pendekatan yang digunakan adalah kriptografi, yaitu ilmu "
       "dan teknik untuk mengamankan informasi melalui proses penyandian (enkripsi) "
       "sehingga hanya pihak yang memiliki kunci dapat memulihkan informasi semula "
-      "(dekripsi).")
+      "(dekripsi) (Stallings, 2017).")
     p("Kriptografi klasik merupakan kriptografi yang berkembang sebelum adanya komputer "
       "digital. Cipher pada kriptografi klasik umumnya hanya memproses huruf alfabet dan "
       "menggunakan pena serta kertas. Walaupun sudah tidak digunakan untuk mengamankan "
       "data nyata, cipher klasik tetap dipelajari karena menjadi dasar bagi algoritma "
       "kriptografi modern dan karena kelemahannya memberi pelajaran penting tentang cara "
-      "merancang cipher yang lebih kuat.")
+      "merancang cipher yang lebih kuat (Munir, 2019).")
     p("Salah satu cipher klasik yang banyak dikaji adalah Playfair Cipher. Cipher ini "
       "ditemukan oleh Sir Charles Wheatstone pada tahun 1854 dan dipromosikan oleh Baron "
       "Lyon Playfair sehingga namanya melekat. Berbeda dengan cipher klasik lain yang "
       "mengenkripsi satu huruf setiap kali, Playfair mengenkripsi pasangan huruf "
       "(bigram). Tujuannya adalah membuat distribusi frekuensi huruf di dalam cipherteks "
-      "menjadi lebih datar sehingga analisis frekuensi huruf tunggal tidak lagi bekerja.")
+      "menjadi lebih datar sehingga analisis frekuensi huruf tunggal tidak lagi bekerja "
+      "(Stinson & Paterson, 2018).")
     p("Meskipun demikian, Playfair Cipher masih memiliki beberapa kelemahan. Pertama, "
       "Playfair hanya memakai bujursangkar 5 x 5 sehingga jumlah karakter yang dapat "
       "ditangani terbatas pada 25 huruf dan tidak dapat memuat angka. Kedua, Playfair "
@@ -384,7 +385,7 @@ def _bab_i():
       "bila bigram AB dienkripsi menjadi XY, maka bigram BA dienkripsi menjadi YX, "
       "sehingga struktur pasangan terbalik tetap terlihat. Keempat, bigram plainteks "
       "yang sama selalu menghasilkan bigram cipherteks yang sama, sehingga pola "
-      "pengulangan pada plainteks ikut terlihat pada cipherteks.")
+      "pengulangan pada plainteks ikut terlihat pada cipherteks (Katz & Lindell, 2020).")
     p("Berdasarkan permasalahan tersebut, tugas besar ini merancang sebuah modifikasi "
       "Playfair Cipher yang diberi nama SecureText. Modifikasi dilakukan pada tiga hal. "
       "Pertama, bujursangkar kunci diperbesar menjadi 6 x 6 sehingga dapat memuat 26 "
@@ -451,25 +452,26 @@ def _bab_ii():
     p("Kriptografi adalah ilmu dan seni untuk menjaga kerahasiaan pesan dengan mengubah "
       "pesan menjadi bentuk yang tidak dapat dibaca tanpa kunci tertentu. Proses "
       "mengubah pesan asli (plainteks) menjadi pesan tersandi (cipherteks) disebut "
-      "enkripsi, sedangkan proses sebaliknya disebut dekripsi.")
+      "enkripsi, sedangkan proses sebaliknya disebut dekripsi (Stallings, 2017).")
     p("Berdasarkan zamannya, kriptografi dibedakan menjadi kriptografi klasik dan "
       "kriptografi modern. Kriptografi klasik bekerja pada satuan huruf atau kelompok "
       "huruf dan hanya menggunakan operasi substitusi dan transposisi, umumnya memproses "
       "alfabet A-Z. Cipher klasik yang mengenkripsi satu huruf setiap kali disebut cipher "
       "substitusi sederhana, sedangkan cipher yang mengenkripsi sekelompok huruf setiap "
       "kali disebut cipher poligram. Playfair Cipher termasuk cipher poligram dengan "
-      "ukuran poligram dua huruf (bigram).")
+      "ukuran poligram dua huruf (bigram) (Munir, 2019).")
     p("Kelemahan utama cipher substitusi adalah distribusi frekuensi huruf pada "
       "cipherteks masih menyerupai distribusi frekuensi huruf pada bahasa asli, sehingga "
       "dapat dianalisis secara statistik. Enkripsi bigram pada Playfair memperlebar "
       "ruang pasangan karakter dan mempersulit analisis frekuensi huruf tunggal, tetapi "
-      "belum menghilangkan analisis frekuensi pasangan huruf.")
+      "belum menghilangkan analisis frekuensi pasangan huruf (Katz & Lindell, 2020).")
 
     h2("2.2 Playfair Cipher")
     p("Playfair Cipher menggunakan sebuah bujursangkar kunci berukuran 5 x 5 yang berisi "
       "25 huruf. Enkripsi dilakukan terhadap pasangan huruf, bukan huruf tunggal. "
       "Terdapat tiga tahap utama pada Playfair: pembentukan bujursangkar kunci, "
-      "penyiapan plainteks menjadi bigram, dan penerapan tiga aturan enkripsi.")
+      "penyiapan plainteks menjadi bigram, dan penerapan tiga aturan enkripsi "
+      "(Munir, 2019; Stinson & Paterson, 2018).")
 
     h3("2.2.1 Bujursangkar Kunci")
     p("Bujursangkar kunci dibentuk dari sebuah kata kunci. Huruf-huruf kata kunci yang "
@@ -513,7 +515,8 @@ def _bab_ii():
       "artinya operasi yang sama dipakai untuk enkripsi maupun dekripsi.")
 
     h2("2.3 Kelemahan Playfair Cipher")
-    p("Playfair memiliki beberapa kelemahan yang menjadi dasar modifikasi pada tugas ini.")
+    p("Playfair memiliki beberapa kelemahan yang menjadi dasar modifikasi pada tugas "
+      "ini (Stallings, 2017; Katz & Lindell, 2020).")
     butir([
         "Ukuran bujursangkar 5 x 5 hanya menampung 25 karakter sehingga tidak dapat "
         "memuat seluruh alfabet sekaligus, apalagi angka. Hal ini memaksa penyatuan dua "
@@ -538,14 +541,16 @@ def _bab_ii():
       "tersedia, semakin datar distribusi frekuensi cipherteks dan semakin sulit "
       "kriptanalisis frekuensi dilakukan. Selain frekuensi, ukuran statistik lain yang "
       "sering dipakai untuk menilai keacakan cipherteks adalah Index of Coincidence (IC), "
-      "yaitu peluang dua huruf yang diambil acak dari cipherteks adalah sama.")
+      "yaitu peluang dua huruf yang diambil acak dari cipherteks adalah sama "
+      "(Stinson & Paterson, 2018).")
 
     h2("2.5 Modifikasi Matriks Besar dan Filler Dinamis")
     p("Sejumlah pendekatan umum dipakai untuk memperkuat Playfair. Pertama, memperbesar "
       "bujursangkar kunci dari 5 x 5 menjadi 6 x 6 atau 8 x 8 agar dapat memuat angka "
       "dan/atau seluruh alfabet tanpa penyatuan huruf. Memperbesar ukuran matriks berarti "
       "memperbesar jumlah pasangan karakter (untuk 6 x 6 terdapat 36 x 36 = 1.296 "
-      "kemungkinan pasangan) sehingga distribusi frekuensi pasangan menjadi lebih datar.")
+      "kemungkinan pasangan) sehingga distribusi frekuensi pasangan menjadi lebih datar "
+      "(Schneier, 1996).")
     p("Kedua, memilih huruf pengisi (filler) secara dinamis, bukan selalu huruf X. Pada "
       "Playfair standar, kehadiran huruf X pada cipherteks dapat menjadi petunjuk bahwa "
       "di posisi tersebut terdapat pasangan kembar atau padding. Dengan memilih filler "
@@ -559,7 +564,8 @@ def _bab_ii():
 
     h2("2.6 Penyimpanan Metadata Berformat JSON")
     p("Metadata pada SecureText disimpan dalam format JSON (JavaScript Object Notation), "
-      "yaitu format pertukaran data berbasis teks yang ringkas dan mudah dibaca. JSON "
+      "yaitu format pertukaran data berbasis teks yang ringkas dan mudah dibaca "
+      "(ECMA International, 2017). JSON "
       "memetakan langsung ke struktur data Python (objek ke dict, larik ke list), "
       "sehingga dapat diserialisasi dan diuraikan memakai modul json pada pustaka "
       "standar tanpa pustaka tambahan. Metadata SecureText memuat versi format, daftar "
@@ -572,7 +578,7 @@ def _bab_ii():
       "json untuk metadata dan modul http.server untuk antarmuka web), serta berjalan "
       "lintas sistem operasi tanpa kompilasi terpisah. Seluruh perhitungan kriptografi "
       "dipusatkan pada satu modul inti sehingga perilaku program konsisten di CLI, web, "
-      "dan pengujian.")
+      "dan pengujian (Python Software Foundation, 2026).")
 
     h2("2.8 Tinjauan Pustaka")
     p("Tinjauan pustaka ini merangkum sumber-sumber yang menjadi dasar perancangan "
@@ -709,7 +715,7 @@ def _bab_iii():
     h3("3.2.5 Penyimpanan Metadata")
     p("Metadata disimpan sebagai objek JSON dengan bentuk baku seperti pada Gambar 3.4. "
       "Metadata ini diberikan bersama cipherteks dan menjadi syarat untuk pemulihan "
-      "plainteks yang persis.")
+      "plainteks yang persis (ECMA International, 2017).")
     kode('{"v":1,"sisip":[9],"buang":[[4,","],[5," "],[11,"!"]],\n'
          ' "kecil":[1,2,3,5,6,7,8]}\n\n'
          "v     : versi format (selalu 1)\n"
@@ -745,9 +751,11 @@ def _bab_iii():
             ["main.py", "Antarmuka baris perintah (CLI): menu enkripsi, dekripsi, "
              "tampilkan matriks, dan pengujian."],
             ["server.py", "Server web berbasis pustaka standar (http.server). Melayani "
-             "berkas statis dan endpoint JSON /api/proses."],
-            ["web/", "Antarmuka web (index.html, style.css, app.js) yang memvisualkan "
-             "matriks dan langkah proses."],
+             "berkas statis dan endpoint JSON /api/proses, /api/kirim, serta /api/baca "
+             "untuk pertukaran pesan terenkripsi."],
+            ["web/", "Antarmuka web (index.html, style.css, app.js): dua HP Enkripsi "
+             "dan Dekripsi, kartu kata kunci, serta animasi langkah proses yang diputar "
+             "dari jejak.py."],
             ["uji.py", "Sepuluh kasus uji fungsional beserta fungsi jalankan() yang "
              "dipakai pengujian otomatis dan laporan."],
             ["tes.py", "Pengujian unit memakai unittest untuk seluruh modul."],
@@ -895,12 +903,20 @@ def _bab_iv():
          '            self.grid[rb * 6 + ca])',
          "Gambar 4.4 Tiga aturan Playfair pada matriks 6 x 6")
 
-    h3("4.2.5 Antarmuka Web")
-    p("Antarmuka web memakai server HTTP dari pustaka standar. Server melayani berkas "
-      "statis dan endpoint POST /api/proses yang memanggil jejak.buat_jejak() "
-      "(Gambar 4.5). Seluruh perhitungan tetap dilakukan di Python.")
+    h3("4.2.5 Antarmuka Web dan API Ruang Chat")
+    p("Antarmuka web memakai server HTTP dari pustaka standar dan berkomunikasi dengan "
+      "server melalui permintaan fetch (MDN Web Docs, 2026). Server melayani berkas "
+      "statis serta tiga endpoint JSON: POST /api/proses yang memanggil "
+      "jejak.buat_jejak() untuk animasi langkah, POST /api/kirim untuk menyimpan pesan "
+      "terenkripsi, dan POST /api/baca untuk mendekripsi pesan pada tampilan HP "
+      "Enkripsi (Gambar 4.5). Seluruh perhitungan tetap dilakukan di Python, sedangkan "
+      "peramban hanya memutar ulang jejak langkah yang dikirim server.")
     kode('def do_POST(self):\n'
          '    jalur = urlparse(self.path).path\n'
+         '    if jalur == "/api/kirim":\n'
+         '        self._api_kirim(); return      # simpan cipherteks + metadata\n'
+         '    if jalur == "/api/baca":\n'
+         '        self._api_baca(); return       # dekripsi satu pesan\n'
          '    if jalur != "/api/proses":\n'
          '        self._galat(404, "Endpoint tidak ditemukan."); return\n'
          '    data = self._baca_json()\n'
@@ -923,12 +939,16 @@ def _bab_iv():
       "proses.")
     gambar("cli.png", "Gambar 4.7 Contoh penggunaan SecureText (keluaran baris perintah)",
            lebar=15.0)
-    gambar("web.png", "Gambar 4.8 Antarmuka web SecureText beserta visualisasi langkah")
-    p("Antarmuka web menampilkan matriks 6 x 6, cipherteks hasil, metadata, dan panel "
-      "langkah yang dapat diputar maju atau mundur. Warna sorot pada matriks menandai "
-      "posisi karakter yang sedang diproses, sedangkan warna berbeda menandai sel hasil. "
-      "Dengan demikian pengguna dapat mengikuti proses enkripsi dan dekripsi tahap demi "
-      "tahap.")
+    gambar("web.png", "Gambar 4.8 Antarmuka web SecureText (dua HP Enkripsi dan Dekripsi "
+           "beserta visualisasi langkah)", lebar=15.0)
+    p("Antarmuka web disusun menyerupai ruang obrolan dengan dua telepon: HP kiri "
+      "(Enkripsi) selalu menampilkan setiap pesan sebagai plainteks, sedangkan HP kanan "
+      "(Dekripsi) selalu menampilkannya sebagai cipherteks beserta tombol Buka untuk "
+      "menganimasikan dekripsi. Di tengah kedua HP terdapat kartu kata kunci dan panel "
+      "proses yang memvisualkan matriks 6 x 6, strip pasangan, serta langkah aturan "
+      "Playfair. Warna sorot pada matriks menandai posisi karakter yang sedang diproses, "
+      "sedangkan warna berbeda menandai sel hasil. Karena seluruh jejak langkah berasal "
+      "dari jejak.py, animasi di web selalu identik dengan perhitungan di Python.")
 
     h2("4.4 Pengujian Enkripsi dan Dekripsi")
     p("Pengujian fungsional dijalankan memakai modul uji.py yang memuat sepuluh kasus. "
@@ -1058,9 +1078,15 @@ def _bab_v():
 def _daftar_pustaka():
     bab("DAFTAR PUSTAKA")
     refs = [
+        "ECMA International. (2017). ECMA-404: The JSON Data Interchange Syntax "
+        "(2nd ed.). Geneva: ECMA International.",
         "Katz, J., & Lindell, Y. (2020). Introduction to Modern Cryptography (3rd ed.). "
         "Boca Raton: CRC Press.",
+        "MDN Web Docs. (2026). Using Fetch (Fetch API). Mozilla. Diakses dari "
+        "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch",
         "Munir, R. (2019). Kriptografi (Edisi Revisi). Bandung: Informatika.",
+        "Python Software Foundation. (2026). The Python Standard Library: json dan "
+        "http.server. Diakses dari https://docs.python.org/3/library/",
         "Schneier, B. (1996). Applied Cryptography: Protocols, Algorithms, and Source "
         "Code in C (2nd ed.). New York: John Wiley & Sons.",
         "Stallings, W. (2017). Cryptography and Network Security: Principles and "
@@ -1077,10 +1103,8 @@ def _daftar_pustaka():
         pr.paragraph_format.space_after = Pt(6)
         pr.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
         pr.add_run(r)
-    p("Catatan: daftar di atas memuat sumber yang dipakai pada landasan teori. Bila "
-      "diperlukan tinjauan pustaka berupa artikel jurnal khusus tentang varian Playfair "
-      "matriks besar, tambahkan rujukan artikel terkait sesuai penelusuran.",
-      miring=True)
+    p("Catatan: seluruh sitasi di dalam batang tubuh laporan mengacu pada daftar "
+      "pustaka di atas dengan format (Penulis, tahun).", miring=True)
 
 
 # ---------------------------------------------------------------------------

@@ -16,12 +16,14 @@
 from __future__ import annotations
 
 import html
+import json
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
 import time
+import urllib.request
 from pathlib import Path
 
 AKAR = Path(__file__).resolve().parent.parent
@@ -141,8 +143,19 @@ def tangkapan_web() -> None:
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         time.sleep(2.0)
-        # #5 -> memilih salah satu langkah aturan agar matriks terlihat disorot
-        tangkap("http://127.0.0.1:8000/#5", KELUARAN / "web.png", "1400,900")
+        # Semai satu pesan contoh agar ruang chat tidak kosong pada tangkapan layar.
+        badan = json.dumps({
+            "pengirim": "Enkripsi", "teks": "Halo, Dunia!",
+            "kunci": "KRIPTOGRAFI", "mode": "enkripsi",
+        }).encode("utf-8")
+        try:
+            urllib.request.urlopen(urllib.request.Request(
+                "http://127.0.0.1:8000/api/kirim", data=badan,
+                headers={"Content-Type": "application/json"}), timeout=10).read()
+        except OSError as e:
+            print(f"  (peringatan: gagal menyemai pesan contoh: {e})")
+        time.sleep(1.0)
+        tangkap("http://127.0.0.1:8000/", KELUARAN / "web.png", "1500,1050")
     finally:
         server.terminate()
         try:
