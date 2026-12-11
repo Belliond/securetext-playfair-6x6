@@ -79,6 +79,35 @@
     <div id="pasangan" class="strip"></div>
     <div id="sorot" class="sorot"></div>
   </section>
+
+  <!-- ====================== RUANG CHAT ====================== -->
+  <section class="panel chat">
+    <div class="chat-kepala">
+      <div>
+        <h2>Ruang Chat Terenkripsi</h2>
+        <p class="catatan-chat">Server hanya menyimpan cipherteks dan metadata.
+          Kunci tidak pernah disimpan di server.</p>
+      </div>
+      <button id="chat-muat" class="kecil">muat ulang</button>
+    </div>
+
+    <div class="chat-baris">
+      <label>Nama
+        <input id="chat-nama" type="text" value="Anonim" autocomplete="off">
+      </label>
+      <label>Kata kunci
+        <input id="chat-kunci" type="text" value="KRIPTOGRAFI" autocomplete="off">
+      </label>
+    </div>
+
+    <div class="chat-kirim">
+      <textarea id="chat-teks" rows="2" placeholder="Tulis pesan..."></textarea>
+      <button id="chat-kirim" class="utama">Kirim terenkripsi</button>
+    </div>
+    <p id="chat-galat" class="galat" hidden></p>
+
+    <div id="chat-daftar" class="chat-daftar" aria-live="polite"></div>
+  </section>
 </main>
 
 <script src="app.js"></script>

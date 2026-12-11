@@ -161,6 +161,37 @@ class TestJejak(unittest.TestCase):
         self.assertEqual(j["hasil"], "Halo, Dunia!")
 
 
+class TestChat(unittest.TestCase):
+    def setUp(self):
+        import server
+        server._pesan_chat.clear()
+        server._nomor_chat = 0
+
+    def test_kirim_simpan_baca(self):
+        import server
+        p = server.simpan_pesan("Ana", "Halo, Dunia!", KUNCI)
+        self.assertEqual(p["cipherteks"], "SHNPFXJODS")
+        self.assertNotIn("Halo", p["cipherteks"])
+
+        daftar = server.daftar_pesan()
+        self.assertEqual(len(daftar), 1)
+        self.assertEqual(daftar[0]["pengirim"], "Ana")
+        self.assertNotIn("teks", daftar[0])
+
+        self.assertEqual(server.baca_pesan(p["id"], KUNCI), "Halo, Dunia!")
+
+    def test_baca_kunci_salah(self):
+        import server
+        p = server.simpan_pesan("Ana", "Rahasia", KUNCI)
+        hasil = server.baca_pesan(p["id"], "KUNCI LAIN")
+        self.assertNotEqual(hasil, "Rahasia")
+
+    def test_baca_id_tidak_dikenal(self):
+        import server
+        with self.assertRaises(ValueError):
+            server.baca_pesan(999, KUNCI)
+
+
 class TestLaporan(unittest.TestCase):
     def test_dokumen_dibuat(self):
         import os

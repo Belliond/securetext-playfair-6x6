@@ -45,7 +45,7 @@ python dok/tangkapan.py   # buat ulang tangkapan layar laporan (butuh Chrome)
 | `securetext.py` | Modul inti: matriks 6×6, normalisasi, filler dinamis, metadata, kelas `SecureText` |
 | `jejak.py` | Merekam langkah demi langkah menjadi frame animasi (memanggil modul inti, bukan menghitung ulang) |
 | `main.py` | CLI: enkripsi/dekripsi teks dan berkas, tampilkan matriks, jalankan uji |
-| `server.py` | Server web berbasis `http.server` + endpoint JSON `POST /api/proses` |
+| `server.py` | Server web berbasis `http.server`; JSON: `POST /api/proses` (animasi) dan API ruang chat `GET /api/pesan`, `POST /api/kirim`, `POST /api/baca` |
 | `web/` | Antarmuka: `index.html`, `style.css`, `app.js` |
 | `uji.py` | 10 kasus uji fungsional + fungsi `jalankan()` |
 | `tes.py` | Pengujian unit (`unittest`) untuk seluruh modul |
@@ -54,6 +54,30 @@ python dok/tangkapan.py   # buat ulang tangkapan layar laporan (butuh Chrome)
 
 Satu sumber kebenaran: seluruh perhitungan kriptografi ada di `securetext.py`,
 sehingga hasil di CLI, web, dan laporan selalu identik.
+
+---
+
+## Penerapan: Ruang Chat Terenkripsi
+
+Situs web memuat **ruang chat** sebagai contoh penerapan SecureText ke sebuah
+sistem. Alurnya memakai aturan yang sama dengan modul inti:
+
+```
+Kirim : browser -> POST /api/kirim {pengirim, teks, kunci}
+        server meng-enkripsi, MENYIMPAN hanya cipherteks + metadata
+Baca  : browser -> GET /api/pesan   (menerima daftar cipherteks saja)
+        browser -> POST /api/baca {id, kunci}  (server mendekripsi balik)
+```
+
+Yang disimpan di server hanyalah `cipherteks` dan `metadata`. **Kunci tidak
+pernah disimpan** di server — ia hanya lewat saat permintaan kirim/baca dan
+berada di browser. Kunci salah membuat dekripsi menghasilkan teks rusak, yang
+sekaligus menjadi demo bahwa cipherteks saja tidak cukup.
+
+> Batasan (lihat juga **Catatan**): kunci ikut terkirim ke server saat
+> kirim/baca, jadi cerita "server hanya melihat cipherteks" berlaku untuk
+> **data yang tersimpan**, bukan untuk lalu lintas jaringan. Untuk demonstrasi
+> lokal hal ini memadai, tetapi bukan keamanan komunikasi sungguhan.
 
 ---
 

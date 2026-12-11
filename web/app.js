@@ -2,7 +2,7 @@
 
 const el = (id) => document.getElementById(id);
 
-const state = { data: null, index: 0, timer: null };
+const state = { data: null, index: 0, timer: null, tandaChat: null };
 
 const PESAN_CONTOH = {
   enkripsi: "Halo, Dunia!",
@@ -247,6 +247,144 @@ async function salin(idTombol, idTeks) {
 }
 
 // ---------------------------------------------------------------------------
+// Ruang chat
+// ---------------------------------------------------------------------------
+
+function tampilkanGalatChat(pesan) {
+  const g = el("chat-galat");
+  if (!pesan) {
+    g.hidden = true;
+    g.textContent = "";
+    return;
+  }
+  g.hidden = false;
+  g.textContent = pesan;
+}
+
+function waktuSingkat(s) {
+  const d = new Date(s * 1000);
+  return d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+}
+
+function renderPesan(daftar) {
+  const wadah = el("chat-daftar");
+  const tanda = daftar.map((m) => m.id).join(",");
+  if (tanda === state.tandaChat && wadah.childElementCount) return;
+  state.tandaChat = tanda;
+  wadah.innerHTML = "";
+  if (!daftar.length) {
+    const p = document.createElement("p");
+    p.className = "pesan-kosong";
+    p.textContent = "Belum ada pesan. Kirim yang pertama.";
+    wadah.appendChild(p);
+    return;
+  }
+
+  daftar.forEach((m) => {
+    const kotak = document.createElement("div");
+    kotak.className = "pesan-kotak";
+
+    const kepala = document.createElement("div");
+    kepala.className = "pesan-kepala";
+    kepala.textContent = `${m.pengirim} \u00b7 ${waktuSingkat(m.waktu)}`;
+
+    const kode = document.createElement("code");
+    kode.className = "pesan-kode";
+    kode.textContent = m.cipherteks;
+
+    const baris = document.createElement("div");
+    baris.className = "pesan-isi";
+    const kiri = document.createElement("div");
+    kiri.appendChild(kepala);
+    kiri.appendChild(kode);
+
+    const tombol = document.createElement("button");
+    tombol.className = "kecil";
+    tombol.textContent = "Baca";
+    tombol.addEventListener("click", () => bacaSatuPesan(m.id, kiri));
+
+    baris.appendChild(kiri);
+    baris.appendChild(tombol);
+    kotak.appendChild(baris);
+    wadah.appendChild(kotak);
+  });
+}
+
+async function muatPesan() {
+  tampilkanGalatChat("");
+  try {
+    const resp = await fetch("/api/pesan");
+    const data = await resp.json();
+    if (!resp.ok) {
+      tampilkanGalatChat(data.galat || "Gagal memuat pesan.");
+      return;
+    }
+    renderPesan(data.pesan || []);
+  } catch (e) {
+    tampilkanGalatChat("Gagal menghubungi server: " + e.message);
+  }
+}
+
+async function kirimPesan() {
+  tampilkanGalatChat("");
+  const teks = el("chat-teks").value;
+  if (!teks.trim()) {
+    tampilkanGalatChat("Tulis pesan terlebih dahulu.");
+    return;
+  }
+
+  el("chat-kirim").disabled = true;
+  try {
+    const resp = await fetch("/api/kirim", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        pengirim: el("chat-nama").value,
+        teks,
+        kunci: el("chat-kunci").value,
+      }),
+    });
+    const data = await resp.json();
+    if (!resp.ok) {
+      tampilkanGalatChat(data.galat || "Gagal mengirim pesan.");
+      return;
+    }
+    el("chat-teks").value = "";
+    await muatPesan();
+  } catch (e) {
+    tampilkanGalatChat("Gagal menghubungi server: " + e.message);
+  } finally {
+    el("chat-kirim").disabled = false;
+  }
+}
+
+async function bacaSatuPesan(id, kiri) {
+  const ada = kiri.querySelector(".pesan-terang");
+  if (ada) ada.remove();
+
+  try {
+    const resp = await fetch("/api/baca", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, kunci: el("chat-kunci").value }),
+    });
+    const data = await resp.json();
+
+    const baris = document.createElement("span");
+    if (!resp.ok) {
+      baris.className = "pesan-kode";
+      baris.textContent = "[" + (data.galat || "gagal dibaca") + "]";
+    } else {
+      baris.className = "pesan-terang";
+      baris.textContent = data.teks;
+    }
+    kiri.appendChild(baris);
+  } catch (e) {
+    tampilkanGalatChat("Gagal menghubungi server: " + e.message);
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Inisialisasi
 // ---------------------------------------------------------------------------
 
@@ -259,5 +397,16 @@ el("putar").addEventListener("click", putar);
 el("salin-hasil").addEventListener("click", () => salin("salin-hasil", "teks-hasil"));
 el("salin-meta").addEventListener("click", () => salin("salin-meta", "metadata-out"));
 
+el("chat-kirim").addEventListener("click", kirimPesan);
+el("chat-muat").addEventListener("click", muatPesan);
+el("chat-teks").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    kirimPesan();
+  }
+});
+
 terapkanMode();
 proses();
+muatPesan();
+setInterval(muatPesan, 4000);

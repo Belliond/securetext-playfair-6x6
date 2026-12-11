@@ -26,16 +26,57 @@ import json
 import mimetypes
 import os
 import sys
+import threading
+import time
 import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote, urlparse
 
 from jejak import buat_jejak
+from securetext import SecureText
 
 HOST = "127.0.0.1"
 PORT = 8000
 FOLDER_WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
 BATAS_BADAN = 64 * 1024
+BATAS_PESAN = 200  # jumlah pesan yang disimpan di memori
+
+# Penyimpanan ruang chat: HANYA cipherteks + metadata, tanpa plainteks
+# dan tanpa kunci. Kunci hanya lewat saat permintaan kirim/baca.
+_pesan_chat: list[dict] = []
+_kunci_chat = threading.Lock()
+_nomor_chat = 0
+
+
+def simpan_pesan(pengirim: str, teks: str, kunci: str) -> dict:
+    """Enkripsi teks lalu simpan hanya cipherteks beserta metadata."""
+    cipherteks, metadata = SecureText(kunci).enkripsi(teks)
+    global _nomor_chat
+    with _kunci_chat:
+        _nomor_chat += 1
+        pesan = {"id": _nomor_chat, "pengirim": pengirim,
+                 "cipherteks": cipherteks, "metadata": metadata,
+                 "waktu": time.time()}
+        _pesan_chat.append(pesan)
+        if len(_pesan_chat) > BATAS_PESAN:
+            del _pesan_chat[0:len(_pesan_chat) - BATAS_PESAN]
+    return pesan
+
+
+def daftar_pesan() -> list[dict]:
+    """Kembalikan salinan pesan beserta cipherteks dan metadata."""
+    with _kunci_chat:
+        return [dict(p) for p in _pesan_chat]
+
+
+def baca_pesan(pid: int, kunci: str) -> str:
+    """Dekripsi satu pesan memakai kuncinya. Melempar ValueError bila tidak ada."""
+    with _kunci_chat:
+        pesan = next((p for p in _pesan_chat if p["id"] == pid), None)
+    if pesan is None:
+        raise ValueError("pesan tidak ditemukan")
+    return SecureText(kunci).dekripsi(pesan["cipherteks"], pesan["metadata"])
+
 
 mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("text/css", ".css")
@@ -70,6 +111,9 @@ class Penangan(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:  # noqa: N802
         jalur = unquote(urlparse(self.path).path)
+        if jalur == "/api/pesan":
+            self._json(200, {"pesan": daftar_pesan()})
+            return
         if jalur == "/":
             jalur = "/index.html"
 
@@ -103,6 +147,12 @@ class Penangan(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:  # noqa: N802
         jalur = urlparse(self.path).path
+        if jalur == "/api/kirim":
+            self._api_kirim()
+            return
+        if jalur == "/api/baca":
+            self._api_baca()
+            return
         if jalur != "/api/proses":
             self._galat(404, "Endpoint tidak ditemukan.")
             return
@@ -137,6 +187,58 @@ class Penangan(BaseHTTPRequestHandler):
             return
 
         self._json(200, hasil)
+
+    # -- API ruang chat ---------------------------------------------------
+
+    def _api_kirim(self) -> None:
+        data = self._baca_json()
+        if data is None:
+            return
+
+        pengirim = data.get("pengirim", "")
+        teks = data.get("teks", "")
+        kunci = data.get("kunci", "")
+        if not all(isinstance(v, str) for v in (pengirim, teks, kunci)):
+            self._galat(400, "Pengirim, teks, dan kunci harus berupa string.")
+            return
+        if not teks.strip():
+            self._galat(400, "Teks tidak boleh kosong.")
+            return
+
+        try:
+            pesan = simpan_pesan(pengirim.strip()[:32] or "Anonim", teks, kunci)
+        except ValueError as e:
+            self._galat(400, str(e))
+            return
+
+        self._json(201, {"id": pesan["id"], "cipherteks": pesan["cipherteks"],
+                         "metadata": pesan["metadata"]})
+
+    def _api_baca(self) -> None:
+        data = self._baca_json()
+        if data is None:
+            return
+
+        pid = data.get("id")
+        kunci = data.get("kunci", "")
+        if not isinstance(pid, int) or isinstance(pid, bool):
+            self._galat(400, "id pesan harus berupa bilangan bulat.")
+            return
+        if not isinstance(kunci, str):
+            self._galat(400, "Kunci harus berupa string.")
+            return
+
+        try:
+            teks = baca_pesan(pid, kunci)
+        except ValueError as e:
+            self._galat(400, str(e))
+            return
+        except (KeyError, TypeError, IndexError):
+            # kunci salah menghasilkan metadata yang tidak konsisten
+            self._galat(400, "Kunci salah atau metadata rusak.")
+            return
+
+        self._json(200, {"id": pid, "teks": teks})
 
     # -- pembaca badan permintaan -----------------------------------------
 
