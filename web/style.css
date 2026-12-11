@@ -51,10 +51,10 @@ main{
   padding:14px;
   align-items:start;
 }
-.kontrol{grid-row:1 / span 3}
-.hasil{grid-column:2 / 4}
-.matriks{grid-column:2}
-.langkah{grid-column:3}
+.panel.kontrol{grid-row:1 / span 3}
+.panel.hasil{grid-column:2 / 4}
+.panel.matriks{grid-column:2}
+.panel.langkah{grid-column:3}
 
 [hidden]{display:none !important}
 
@@ -117,9 +117,11 @@ button:disabled{opacity:.4;cursor:default}
 }
 
 .grid{
-  display:inline-grid;
+  display:grid;
   grid-template-columns:repeat(6,54px);
+  grid-auto-rows:54px;
   gap:6px;
+  width:max-content;
 }
 .sel{
   width:54px;
@@ -153,4 +155,4 @@ button:disabled{opacity:.4;cursor:default}
 }
 .pas.aktif{border-color:var(--aksen);background:#26324a}
 .filler{color:var(--filler);font-weight:700}
-.sorot{font-family:var(--mono);font-size:15px;color:var(--aksen2);min-height:24px}
+#sorot{font-family:var(--mono);font-size:15px;color:var(--aksen2);min-height:24px}
