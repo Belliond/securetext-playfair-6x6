@@ -14,6 +14,102 @@ const panggung = { data: null, index: 0, timer: null, selesai: null };
 const kurangiGerak = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 // ---------------------------------------------------------------------------
+// Sumber data: server Python bila ada, jika tidak dihitung di JS (mode mandiri)
+// ---------------------------------------------------------------------------
+
+const METADATA_KOSONG = { v: 1, sisip: [], buang: [], kecil: [] };
+
+// Penyimpanan lokal: HANYA cipherteks + metadata + kunci, tanpa plainteks.
+// Dipakai hanya saat backend tidak tersedia (mis. dibuka statis di GitHub Pages).
+const toko = {
+  pesan: [],
+  nomor: 0,
+  cari(cipherteks) {
+    for (let i = this.pesan.length - 1; i >= 0; i--) {
+      if (this.pesan[i].cipherteks === cipherteks) return { ...this.pesan[i].metadata };
+    }
+    return null;
+  },
+  simpan(pengirim, teks, kunci, mode) {
+    let cipherteks, metadata;
+    if (mode === "dekripsi") {
+      cipherteks = [...teks.toUpperCase()].filter((c) => !/\s/.test(c)).join("");
+      metadata = this.cari(cipherteks) || { ...METADATA_KOSONG };
+      Kripto.SecureText(kunci).dekripsi(cipherteks, metadata); // validasi
+    } else {
+      [cipherteks, metadata] = Kripto.SecureText(kunci).enkripsi(teks);
+    }
+    this.nomor += 1;
+    const pesan = { id: this.nomor, pengirim, cipherteks, metadata, waktu: Date.now() / 1000 };
+    this.pesan.push(pesan);
+    return pesan;
+  },
+  semua() {
+    return this.pesan.map((p) => ({ ...p, metadata: { ...p.metadata } }));
+  },
+  baca(id, kunci) {
+    const pesan = this.pesan.find((p) => p.id === id);
+    if (!pesan) throw new Error("pesan tidak ditemukan");
+    return Kripto.SecureText(kunci).dekripsi(pesan.cipherteks, pesan.metadata);
+  },
+};
+
+const api = {
+  server: null,
+  async deteksi() {
+    if (this.server === null) {
+      try {
+        this.server = (await fetch("/api/pesan", { cache: "no-store" })).ok;
+      } catch (e) {
+        this.server = false;
+      }
+    }
+    return this.server;
+  },
+  async _kirimJson(jalur, isi, galatBawaan) {
+    const r = await fetch(jalur, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(isi),
+    });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.galat || galatBawaan);
+    return j;
+  },
+  async pesan() {
+    if (await this.deteksi()) {
+      const r = await fetch("/api/pesan");
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.galat || "Gagal memuat pesan.");
+      return j.pesan || [];
+    }
+    return toko.semua();
+  },
+  async kirim(pengirim, teks, kunci, mode) {
+    if (await this.deteksi()) {
+      return this._kirimJson("/api/kirim", { pengirim, teks, kunci, mode },
+        "Gagal mengirim pesan.");
+    }
+    const p = toko.simpan(pengirim, teks, kunci, mode);
+    return { id: p.id, cipherteks: p.cipherteks, metadata: p.metadata };
+  },
+  async baca(id, kunci) {
+    if (await this.deteksi()) {
+      return (await this._kirimJson("/api/baca", { id, kunci },
+        "Gagal mendekripsi pesan.")).teks;
+    }
+    return toko.baca(id, kunci);
+  },
+  async proses(mode, kunci, teks, metadata) {
+    if (await this.deteksi()) {
+      return this._kirimJson("/api/proses", { mode, kunci, teks, metadata },
+        "Gagal memproses.");
+    }
+    return Kripto.buatJejak(mode, kunci, teks, metadata);
+  },
+};
+
+// ---------------------------------------------------------------------------
 // Utilitas
 // ---------------------------------------------------------------------------
 
@@ -264,13 +360,7 @@ async function lengkapiTerang(daftar) {
   const perlu = daftar.filter((m) => !terangLokal.has(m.id));
   await Promise.all(perlu.map(async (m) => {
     try {
-      const r = await fetch("/api/baca", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: m.id, kunci }),
-      });
-      const j = await r.json();
-      if (r.ok) terangLokal.set(m.id, j.teks);
+      terangLokal.set(m.id, await api.baca(m.id, kunci));
     } catch (e) {
       /* biarkan tampil sebagai elipsis */
     }
@@ -280,13 +370,7 @@ async function lengkapiTerang(daftar) {
 async function muatPesan() {
   tampilkanGalatChat("");
   try {
-    const resp = await fetch("/api/pesan");
-    const data = await resp.json();
-    if (!resp.ok) {
-      tampilkanGalatChat(data.galat || "Gagal memuat pesan.");
-      return;
-    }
-    const daftar = data.pesan || [];
+    const daftar = await api.pesan();
     const tanda = daftar.map((m) => m.id).join(",") + "|" +
       [...dibukaLokal.keys()].join(",");
     if (tanda === state.tandaChat) return;
@@ -294,20 +378,14 @@ async function muatPesan() {
     await lengkapiTerang(daftar);
     gambarChat(daftar);
   } catch (e) {
-    tampilkanGalatChat("Gagal menghubungi server: " + e.message);
+    tampilkanGalatChat("Gagal memuat pesan: " + e.message);
   }
 }
 
-// Matriks untuk keadaan diam diambil dari /api/proses (bukan dihitung di JS).
+// Matriks untuk keadaan diam diambil dari api.proses (bukan dihitung di UI).
 async function muatMatriks() {
   try {
-    const resp = await fetch("/api/proses", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mode: "enkripsi", kunci: el("kunci").value, teks: "A" }),
-    });
-    if (!resp.ok) return;
-    state.data = await resp.json();
+    state.data = await api.proses("enkripsi", el("kunci").value, "A", null);
   } catch (e) {
     /* biarkan panel kosong */
   }
@@ -329,46 +407,39 @@ async function kirim(arah) {
   const kunci = el("kunci").value;
   btn.disabled = true;
   try {
-    const respKirim = await fetch("/api/kirim", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        pengirim: kiri ? KIRI : KANAN, teks, kunci, mode,
-      }),
-    });
-    const kirimHasil = await respKirim.json();
-    if (!respKirim.ok) {
-      tampilkanGalatChat(kirimHasil.galat || "Gagal mengirim pesan.");
+    let kirimHasil;
+    try {
+      kirimHasil = await api.kirim(kiri ? KIRI : KANAN, teks, kunci, mode);
+    } catch (e) {
+      tampilkanGalatChat(e.message);
       return;
     }
 
-    const respProses = await fetch("/api/proses", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        mode, kunci, teks: kirimHasil.cipherteks, metadata: kirimHasil.metadata,
-      }),
-    });
-    const proses = await respProses.json();
+    let proses = null;
+    try {
+      proses = await api.proses(mode, kunci, kirimHasil.cipherteks, kirimHasil.metadata);
+    } catch (e) {
+      /* tampilkan tanpa animasi bila jejak gagal */
+    }
     teksEl.value = "";
 
     const tampilkan = async () => {
       if (kiri) {
         terangLokal.set(kirimHasil.id, teks);
-      } else if (respProses.ok) {
+      } else if (proses) {
         terangLokal.set(kirimHasil.id, proses.hasil);
         dibukaLokal.set(kirimHasil.id, proses.hasil);
       }
       await muatPesan();
     };
 
-    if (respProses.ok) {
+    if (proses) {
       mulaiProses(proses, tampilkan);
     } else {
       await tampilkan();
     }
   } catch (e) {
-    tampilkanGalatChat("Gagal menghubungi server: " + e.message);
+    tampilkanGalatChat("Terjadi kesalahan: " + e.message);
   } finally {
     btn.disabled = false;
   }
@@ -377,26 +448,15 @@ async function kirim(arah) {
 async function bukaPesan(m) {
   tampilkanGalatChat("");
   try {
-    const resp = await fetch("/api/proses", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        mode: "dekripsi", kunci: el("kunci").value,
-        teks: m.cipherteks, metadata: m.metadata,
-      }),
-    });
-    const data = await resp.json();
-    if (!resp.ok) {
-      tampilkanGalatChat(data.galat || "Gagal mendekripsi pesan.");
-      return;
-    }
+    const data = await api.proses("dekripsi", el("kunci").value,
+      m.cipherteks, m.metadata);
     mulaiProses(data, () => {
       dibukaLokal.set(m.id, data.hasil);
       terangLokal.set(m.id, data.hasil);
       return muatPesan();
     });
   } catch (e) {
-    tampilkanGalatChat("Gagal menghubungi server: " + e.message);
+    tampilkanGalatChat(e.message);
   }
 }
 
@@ -442,8 +502,10 @@ el("kunci").addEventListener("input", () => {
 });
 
 (async () => {
+  await api.deteksi();
   await muatMatriks();
   tampilkanIdle();
+  await muatPesan();
+  // Polling hanya perlu saat memakai server (server bisa berubah dari luar).
+  if (api.server) setInterval(muatPesan, 4000);
 })();
-muatPesan();
-setInterval(muatPesan, 4000);
