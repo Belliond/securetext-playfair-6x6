@@ -1,44 +1,40 @@
-# PlayChain
+# SecureText
 
-**Modifikasi Playfair Cipher dengan Chaining Aditif untuk Menghilangkan Sifat
-Simetri Bigram dan Pola Pengulangan pada Cipherteks.**
+**Modifikasi Playfair Cipher menjadi matriks 6×6 alfanumerik dengan filler
+dinamis dan pemulihan plainteks persis melalui metadata.**
 
 Tugas Besar Mata Kuliah Kriptografi — Institut Teknologi Sumatera.
 
-Playfair Cipher asli mengenkripsi pasangan huruf (bigram) memakai bujursangkar
-5×5. Cipher ini punya dua kelemahan: bigram plainteks yang sama selalu
-menghasilkan cipherteks yang sama, dan berlaku sifat simetri
-`balik(E(a,b)) == E(b,a)` untuk seluruh 625 pasangan. PlayChain menambahkan
-**chaining aditif** sebelum ketiga aturan Playfair diterapkan, sehingga kedua
-kelemahan itu hilang tanpa mengubah aturan dasar Playfair sama sekali.
+Playfair standar memakai bujursangkar 5×5 (25 huruf) sehingga tidak dapat
+memuat angka dan pembuangan huruf pengisi bersifat heuristik. SecureText
+memodifikasi tiga hal tanpa mengubah tiga aturan inti Playfair:
 
----
-
-## Dua bagian
-
-| Bagian | Isi | Cara jalan |
-|---|---|---|
-| **Program** | Algoritma, CLI, dan 8 kelompok pengujian | `python main.py` |
-| **Web** | Animasi langkah demi langkah di peramban | `python server.py` |
-
-Keduanya memakai `playfair.py` yang sama. Web tidak menghitung ulang apa pun;
-animasinya diputar dari jejak yang dihitung Python.
+1. **Matriks 6×6** berisi 36 karakter: `A–Z` dan `0–9` (tanpa penyatuan huruf).
+2. **Filler dinamis** dipilih dari `{X, Q, Z}` untuk pasangan kembar dan
+   padding, bukan selalu `X`.
+3. **Metadata** mencatat posisi filler, karakter yang dibuang (spasi/tanda
+   baca), dan posisi huruf kecil, sehingga plainteks dan formatnya dipulihkan
+   secara **persis** — bukan secara heuristik.
 
 ---
 
 ## Menjalankan
 
-Cukup Python 3.9 atau lebih baru. **Tidak ada pustaka pihak ketiga.**
+Cukup Python 3.9 atau lebih baru. Modul inti, CLI, dan web **tanpa pustaka
+pihak ketiga**. `python-docx` hanya dipakai untuk membuat laporan.
 
 ```bash
-python main.py       # program interaktif (menu)
-python uji.py        # seluruh pengujian + analisis
-python playfair.py   # uji cepat + bukti sifat simetri AB/BA
-python server.py     # situs animasi -> http://127.0.0.1:8000
+python main.py            # program interaktif (menu CLI)
+python uji.py             # 10 kasus uji + keluaran ringkas
+python -m unittest -v tes # seluruh pengujian unit
+python server.py          # situs web -> http://127.0.0.1:8000
+python securetext.py      # uji cepat modul inti
+python buat_laporan.py    # bangun laporan DOCX
+python dok/tangkapan.py   # buat ulang tangkapan layar laporan (butuh Chrome)
 ```
 
-> Situs **harus** dibuka lewat `python server.py`, bukan dengan klik ganda
-> `web/index.html`. Animasi butuh server Python untuk menghitung langkahnya.
+> Situs **harus** dibuka lewat `python server.py`. Web tidak menghitung apa
+> pun; seluruh langkah dihitung Python lalu diputar sebagai animasi.
 
 ---
 
@@ -46,124 +42,78 @@ python server.py     # situs animasi -> http://127.0.0.1:8000
 
 | Berkas | Isi |
 |---|---|
-| `playfair.py` | `PlayfairStandar` (asli) + `PlayChain` (modifikasi), grid, penyiapan bigram |
-| `jejak.py` | Merekam langkah demi langkah menjadi frame animasi |
-| `uji.py` | 8 kelompok uji: fungsional, pengulangan bigram, simetri, chi-square, IC, avalanche, sensitivitas kunci, performa |
-| `main.py` | CLI: enkripsi/dekripsi teks dan berkas, tampil grid, jalankan uji |
-| `server.py` | Server web + API (`/api/jejak`, `/api/uji-simetri`, `/api/uji-ulang`) |
+| `securetext.py` | Modul inti: matriks 6×6, normalisasi, filler dinamis, metadata, kelas `SecureText` |
+| `jejak.py` | Merekam langkah demi langkah menjadi frame animasi (memanggil modul inti, bukan menghitung ulang) |
+| `main.py` | CLI: enkripsi/dekripsi teks dan berkas, tampilkan matriks, jalankan uji |
+| `server.py` | Server web berbasis `http.server` + endpoint JSON `POST /api/proses` |
 | `web/` | Antarmuka: `index.html`, `style.css`, `app.js` |
-| `buat_laporan.py` | Membangun laporan DOCX Bab I–V + lampiran |
+| `uji.py` | 10 kasus uji fungsional + fungsi `jalankan()` |
+| `tes.py` | Pengujian unit (`unittest`) untuk seluruh modul |
+| `buat_laporan.py` | Membangun laporan DOCX (Cover, Daftar Isi, Bab I–V, Daftar Pustaka, Lampiran) |
+| `dok/` | Skrip demo, pembuat tangkapan layar, dan `dok/lampiran/*.png` |
+
+Satu sumber kebenaran: seluruh perhitungan kriptografi ada di `securetext.py`,
+sehingga hasil di CLI, web, dan laporan selalu identik.
 
 ---
 
 ## Algoritma
 
-### Playfair standar (materi 04 — Ragam Cipher Klasik Bagian 2, hal. 37–53)
+### Playfair standar (materi 04 — Ragam Cipher Klasik Bagian 2)
 
-Bujursangkar 5×5 berisi 25 huruf, huruf **J dihilangkan**. Pesan dipecah
-menjadi bigram, lalu tiap bigram dienkripsi dengan tiga aturan:
+Bujursangkar 5×5 berisi 25 huruf (huruf J dihilangkan). Pesan dipecah menjadi
+bigram, lalu tiap bigram dienkripsi dengan tiga aturan:
 
 1. Satu **baris** → tiap huruf digeser 1 ke kanan (siklik)
 2. Satu **kolom** → tiap huruf digeser 1 ke bawah (siklik)
 3. **Beda baris & kolom** → tukar sudut persegi panjang
 
-Contoh materi, kunci `JALAN GANESHA SEPULUH`:
+### SecureText — modifikasi
+
+Matriks dari kata kunci `KRIPTOGRAFI`:
 
 ```
-Plainteks : TE MU IX IB UN AN TI MA LA MX
-Cipherteks: ZB RS FY KU PG LG RK VS NL QV
+K R I P T O
+G A F B C D
+E H J L M N
+Q S U V W X
+Y Z 0 1 2 3
+4 5 6 7 8 9
 ```
 
-Implementasi ini menghasilkan keluaran yang sama persis, sehingga algoritma
-asli terbukti benar sebelum dimodifikasi.
-
-### PlayChain — modifikasi
-
-Sebelum masuk ke aturan Playfair, setiap bigram digeser lebih dahulu oleh
-cipherteks bigram sebelumnya (pola *chaining*, seperti mode CBC):
-
-**Enkripsi** — untuk tiap bigram plainteks `p = (p1, p2)`:
+Tiga aturan inti dipakai apa adanya, hanya modulo pergeseran berubah dari 5
+menjadi 6. Contoh (kunci `KRIPTOGRAFI`):
 
 ```
-(o1, o2) = offset(prev)
-q1 = (p1 + o1) mod 25
-q2 = (p2 + o2) mod 25
-(c1, c2) = Playfair_Encrypt(q1, q2)      ← tiga aturan asli, tidak diubah
-prev = (c1, c2)
+Plainteks    : Halo, Dunia!
+Teks inti    : HALODUNIA
+Setelah pad  : HA LO DU NI AX
+Cipherteks   : SHNPFXJODS
+Metadata     : {"v":1,"sisip":[9],"buang":[[4,","],[5," "],[11,"!"]],
+                "kecil":[1,2,3,5,6,7,8]}
+Dekripsi     : Halo, Dunia!
 ```
 
-**Dekripsi** — untuk tiap bigram cipherteks `c = (c1, c2)`:
-
-```
-(o1, o2) = offset(prev)
-(q1, q2) = Playfair_Decrypt(c1, c2)      ← tiga aturan asli, tidak diubah
-p1 = (q1 - o1) mod 25
-p2 = (q2 - o2) mod 25
-prev = (c1, c2)
-```
-
-Nilai awal `prev` (IV) diturunkan deterministik dari teks kunci. Fungsi
-`offset_chaining()` menjamin `o1 != o2` — inilah yang membuat sifat simetri
-AB/BA runtuh secara pasti, bukan kebetulan.
-
-**Dipertahankan:** grid 5×5, pembuangan huruf J, pembentukan grid dari kata
-kunci, penyiapan bigram (sisip X, padding X), ketiga aturan Playfair.
-
-**Dimodifikasi:** adanya state `prev` yang merantai antar bigram, sehingga
-masukan aturan Playfair bukan huruf plainteks melainkan huruf yang sudah
-digeser.
+Metadata memuat: `v` (versi), `sisip` (indeks filler buatan), `buang`
+(`[posisi, karakter]` yang dibuang saat normalisasi), dan `kecil` (indeks huruf
+kecil). Dekripsi membutuhkan **cipherteks dan metadata**.
 
 ---
 
-## Hasil pengujian
+## Pengujian
 
-Dua kelemahan Playfair yang disebut di materi kuliah (hal. 50–53):
-
-| Kelemahan | Playfair standar | PlayChain |
-|---|---|---|
-| Bigram plainteks berulang → cipherteks sama | ya (1 cipherteks per bigram) | tidak (tiap kemunculan berbeda) |
-| Sifat simetri `balik(E(a,b)) == E(b,a)` | **100%** dari 625 pasangan | **0%** |
-| Chi-square distribusi bigram | 5521,4 | 640,1 |
-| Index of Coincidence | 0,0572 (1,43× acak) | 0,0400 (1,00× acak) |
-| Avalanche (ubah 1 huruf plainteks) | 0,48% | 48,00% |
-| Waktu enkripsi 4324 huruf | ±2,3 ms | ±3,1 ms |
-
-Waktu eksekusi bervariasi antar mesin dan antar pengukuran; angkanya hanya
-menunjukkan orde besaran. PlayChain sekitar 1,3–1,7 kali lebih lama karena
-menambah dua operasi aritmetika modular per bigram.
-
-Dua kunci berbeda yang menghasilkan grid identik: Playfair standar memberi
-cipherteks **identik** (0% berubah), PlayChain berubah **93,60%** — karena IV
-diturunkan dari teks kunci, bukan hanya dari susunan grid.
-
----
-
-## Situs animasi
-
-Menampilkan proses per bigram: cara offset diambil dari cipherteks sebelumnya,
-pergeseran kedua huruf, aturan Playfair yang terpakai, dan pembaruan state.
-
-Pada bujursangkar:
-- **biru** = huruf setelah digeser offset (`q`)
-- **amber** = hasil aturan Playfair (`c`)
-- **garis putus-putus** = persegi panjang tukar sudut (aturan 3)
-- **sorotan baris/kolom** = aturan 1 dan 2
-
-Kendali: play/pause, maju/mundur per langkah, kecepatan 0,5×–4×, serta
-pintasan `Spasi`, `←`, `→`, `Home`, `End`.
-
-Ada juga panel pembuktian kelemahan (AB/BA dan bigram berulang) yang
-membandingkan Playfair standar dengan PlayChain memakai kunci yang sedang
-dipakai.
+`uji.py` menjalankan 10 kasus: round-trip huruf biasa, teks berangka, karakter
+kembar, panjang ganjil, plainteks memuat X/Q/Z asli, kunci berulang, masukan
+kosong, kunci berbeda, format persis, dan 200 kata kunci acak. Seluruhnya
+lulus. `tes.py` menambah pengujian unit untuk matriks, normalisasi, penyiapan
+pasangan, tiga aturan Playfair, round-trip, CLI, jejak, dan laporan.
 
 ---
 
 ## Catatan
 
-PlayChain adalah cipher klasik yang bekerja pada 25 huruf. Dibuat untuk
-**keperluan pembelajaran** dan **tidak ditujukan untuk mengamankan data nyata**.
-Panjang kunci efektifnya tetap terbatas pada 25! kemungkinan susunan
-bujursangkar ditambah nilai awal chaining.
-
-Karena sifat chaining, satu kesalahan pada bigram cipherteks merusak seluruh
-plainteks setelahnya saat dekripsi — sama seperti mode CBC.
+SecureText adalah cipher klasik yang tetap memakai tiga aturan Playfair. Ia
+dibuat untuk **keperluan pembelajaran** dan **tidak ditujukan untuk
+mengamankan data nyata**. Metadata yang menyertai cipherteks membocorkan
+struktur plainteks (posisi spasi, tanda baca, huruf kecil) dan tidak memiliki
+proteksi integritas.

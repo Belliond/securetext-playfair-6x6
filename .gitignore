@@ -17,6 +17,7 @@ _shot*/
 _potret.js
 _cek*.js
 _uji_api.py
+dok/_html/
 
 # Berkas kunci Microsoft Office
 ~$*
@@ -25,3 +26,6 @@ _uji_api.py
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Materi kuliah (bukan karya, berukuran besar)
+materi/

@@ -1,22 +1,22 @@
 """
 =============================================================================
- SERVER WEB — PLAYCHAIN
+ SERVER WEB — SECURETEXT
 =============================================================================
 
-Menjalankan situs penjelajah animasi PlayChain memakai pustaka standar Python saja
-(modul http.server). Tidak perlu memasang Flask atau pustaka lain.
+ Menjalankan situs SecureText memakai pustaka standar Python (http.server).
+ Tidak perlu memasang Flask atau pustaka lain.
 
-Jalankan:
-    python server.py
-lalu buka http://127.0.0.1:8000
+ Jalankan:
+     python server.py
+ lalu buka http://127.0.0.1:8000
 
-Server hanya melayani dua hal:
-    1. Berkas statis di dalam folder web/  (index.html, style.css, app.js)
-    2. POST /api/jejak  -> memanggil jejak.buat_jejak() dan mengembalikan
-       jejak langkah dalam bentuk JSON.
+ Server melayani:
+     1. Berkas statis di dalam folder web/
+     2. POST /api/proses -> memanggil jejak.buat_jejak() dan mengembalikan
+        jejak langkah dalam bentuk JSON.
 
-Seluruh perhitungan kriptografi terjadi di Python memakai playfair.py,
-sehingga hasil di web selalu identik dengan program dan laporan.
+ Seluruh perhitungan kriptografi terjadi di Python (securetext.py), sehingga
+ hasil di web selalu identik dengan program inti dan laporan.
 =============================================================================
 """
 
@@ -31,13 +31,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote, urlparse
 
 from jejak import buat_jejak
-from playfair import PlayChain, PlayfairStandar, siapkan_bigram
 
 HOST = "127.0.0.1"
 PORT = 8000
 FOLDER_WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
-
-# Batas ukuran badan permintaan (byte) agar server tidak kehabisan memori.
 BATAS_BADAN = 64 * 1024
 
 mimetypes.add_type("text/javascript", ".js")
@@ -45,7 +42,7 @@ mimetypes.add_type("text/css", ".css")
 
 
 class Penangan(BaseHTTPRequestHandler):
-    server_version = "PlayChain/1.0"
+    server_version = "SecureText/1.0"
 
     # -- utilitas ---------------------------------------------------------
 
@@ -53,7 +50,6 @@ class Penangan(BaseHTTPRequestHandler):
         self.send_response(kode)
         self.send_header("Content-Type", tipe)
         self.send_header("Content-Length", str(len(isi)))
-        # Jangan simpan cache saat pengembangan.
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
         if self.command != "HEAD":
@@ -67,7 +63,6 @@ class Penangan(BaseHTTPRequestHandler):
         self._json(kode, {"galat": pesan})
 
     def log_message(self, format: str, *args) -> None:  # noqa: A002
-        # Ringkas: hanya catat permintaan API, bukan setiap berkas statis.
         if "/api/" in (args[0] if args else ""):
             sys.stderr.write(f"  {self.command} {args[0]}\n")
 
@@ -75,18 +70,15 @@ class Penangan(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:  # noqa: N802
         jalur = unquote(urlparse(self.path).path)
-
         if jalur == "/":
             jalur = "/index.html"
 
-        # Cegah path traversal: hanya boleh di dalam FOLDER_WEB.
         jalur_aman = os.path.normpath(jalur).lstrip("/\\")
         penuh = os.path.abspath(os.path.join(FOLDER_WEB, jalur_aman))
 
         if not penuh.startswith(os.path.abspath(FOLDER_WEB) + os.sep):
             self._galat(403, "Akses ditolak.")
             return
-
         if not os.path.isfile(penuh):
             self._galat(404, "Berkas tidak ditemukan.")
             return
@@ -111,14 +103,7 @@ class Penangan(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:  # noqa: N802
         jalur = urlparse(self.path).path
-
-        if jalur == "/api/uji-simetri":
-            self._uji_simetri()
-            return
-        if jalur == "/api/uji-ulang":
-            self._uji_ulang()
-            return
-        if jalur != "/api/jejak":
+        if jalur != "/api/proses":
             self._galat(404, "Endpoint tidak ditemukan.")
             return
 
@@ -129,6 +114,7 @@ class Penangan(BaseHTTPRequestHandler):
         teks = data.get("teks", "")
         kunci = data.get("kunci", "")
         mode = data.get("mode", "enkripsi")
+        metadata = data.get("metadata")
 
         if not isinstance(teks, str) or not isinstance(kunci, str):
             self._galat(400, "Teks dan kunci harus berupa string.")
@@ -136,15 +122,16 @@ class Penangan(BaseHTTPRequestHandler):
         if mode not in ("enkripsi", "dekripsi"):
             self._galat(400, "Mode harus 'enkripsi' atau 'dekripsi'.")
             return
+        if metadata is not None and not isinstance(metadata, dict):
+            self._galat(400, "Metadata harus berupa objek JSON.")
+            return
 
         try:
-            hasil = buat_jejak(teks, kunci, mode)
+            hasil = buat_jejak(mode, kunci, teks, metadata)
         except ValueError as e:
-            # Kesalahan masukan pengguna: bukan bug, jadi 400.
             self._galat(400, str(e))
             return
         except Exception:
-            # Kesalahan tak terduga: catat, jangan bocorkan detail ke klien.
             traceback.print_exc()
             self._galat(500, "Terjadi kesalahan internal pada server.")
             return
@@ -154,18 +141,15 @@ class Penangan(BaseHTTPRequestHandler):
     # -- pembaca badan permintaan -----------------------------------------
 
     def _baca_json(self):
-        """Baca dan validasi badan JSON. Kembalikan None bila gagal."""
         panjang = self.headers.get("Content-Length")
         if panjang is None:
             self._galat(411, "Content-Length wajib ada.")
             return None
-
         try:
             panjang = int(panjang)
         except ValueError:
             self._galat(400, "Content-Length tidak valid.")
             return None
-
         if panjang > BATAS_BADAN:
             self._galat(413, "Permintaan terlalu besar.")
             return None
@@ -176,145 +160,10 @@ class Penangan(BaseHTTPRequestHandler):
         except (UnicodeDecodeError, json.JSONDecodeError):
             self._galat(400, "Badan permintaan bukan JSON yang sah.")
             return None
-
         if not isinstance(data, dict):
             self._galat(400, "Badan permintaan harus berupa objek JSON.")
             return None
         return data
-
-    # -- uji kelemahan: simetri AB/BA -------------------------------------
-
-    def _uji_simetri(self) -> None:
-        """
-        Tunjukkan sifat simetri AB/BA pada Playfair standar dan PlayChain.
-
-        Playfair standar: E(a,b) menghasilkan XY, maka E(b,a) selalu YX.
-        PlayChain: sifat itu hilang karena o1 != o2.
-        """
-        data = self._baca_json()
-        if data is None:
-            return
-
-        bigram = data.get("bigram", "")
-        kunci = data.get("kunci", "") or "JALAN GANESHA SEPULUH"
-
-        if not isinstance(bigram, str) or not isinstance(kunci, str):
-            self._galat(400, "Bigram dan kunci harus berupa string.")
-            return
-
-        bersih = "".join(c for c in bigram.upper() if c.isalpha())
-        bersih = bersih.replace("J", "I")
-
-        if len(bersih) != 2:
-            self._galat(400, "Masukkan tepat 2 huruf, misalnya RE atau AB.")
-            return
-
-        a, b = bersih[0], bersih[1]
-
-        try:
-            std = PlayfairStandar(kunci)
-            chain = PlayChain(kunci)
-        except Exception:
-            traceback.print_exc()
-            self._galat(500, "Kunci tidak dapat diproses.")
-            return
-
-        # Playfair standar
-        s_ab = "".join(std.enkripsi_bigram(a, b))
-        s_ba = "".join(std.enkripsi_bigram(b, a))
-        s_simetris = s_ba == s_ab[::-1]
-
-        # PlayChain memakai IV sebagai state awal
-        p_ab = "".join(chain.enkripsi_bigram(a, b, chain.iv))
-        p_ba = "".join(chain.enkripsi_bigram(b, a, chain.iv))
-        p_simetris = p_ba == p_ab[::-1]
-
-        self._json(200, {
-            "bigram": bersih,
-            "kebalikan": b + a,
-            "standar": {
-                "ab": s_ab,
-                "ba": s_ba,
-                "simetris": s_simetris,
-            },
-            "chain": {
-                "ab": p_ab,
-                "ba": p_ba,
-                "simetris": p_simetris,
-                "iv": list(chain.iv),
-            },
-        })
-
-    # -- uji kelemahan: bigram berulang -----------------------------------
-
-    def _uji_ulang(self) -> None:
-        """Tunjukkan bahwa bigram plainteks berulang memberi hasil berbeda di PlayChain."""
-        data = self._baca_json()
-        if data is None:
-            return
-
-        teks = data.get("teks", "")
-        kunci = data.get("kunci", "") or "JALAN GANESHA SEPULUH"
-
-        if not isinstance(teks, str) or not isinstance(kunci, str):
-            self._galat(400, "Teks dan kunci harus berupa string.")
-            return
-        if not teks.strip():
-            self._galat(400, "Teks tidak boleh kosong.")
-            return
-
-        try:
-            std = PlayfairStandar(kunci)
-            chain = PlayChain(kunci)
-            bigram = siapkan_bigram(teks)
-        except Exception:
-            traceback.print_exc()
-            self._galat(500, "Teks atau kunci tidak dapat diproses.")
-            return
-
-        if len(bigram) > 60:
-            self._galat(400, "Teks terlalu panjang untuk uji ini (maksimum 60 bigram).")
-            return
-
-        ct_std = std.enkripsi(teks)
-        ct_chain = chain.enkripsi(teks)
-        bg_std = [ct_std[i:i + 2] for i in range(0, len(ct_std), 2)]
-        bg_chain = [ct_chain[i:i + 2] for i in range(0, len(ct_chain), 2)]
-
-        # Kelompokkan ciphertext per bigram plainteks. Posisi asal dicatat
-        # agar pengulangan yang muncul akibat pergeseran bigram (misalnya
-        # huruf X padding) tidak dianggap sebagai pengulangan kata.
-        peta_std: dict[str, list[str]] = {}
-        peta_chain: dict[str, list[str]] = {}
-        posisi: dict[str, list[int]] = {}
-        for i, (pl, s, p) in enumerate(zip(bigram, bg_std, bg_chain)):
-            peta_std.setdefault(pl, []).append(s)
-            peta_chain.setdefault(pl, []).append(p)
-            posisi.setdefault(pl, []).append(i)
-
-        baris = []
-        for pl in bigram:
-            if len(peta_std[pl]) < 2:
-                continue
-            if any(r["bigram"] == pl for r in baris):
-                continue
-            baris.append({
-                "bigram": pl,
-                "jumlah": len(peta_std[pl]),
-                "posisi": posisi[pl],
-                "standar_unik": len(set(peta_std[pl])),
-                "chain_unik": len(set(peta_chain[pl])),
-                "standar_semua": peta_std[pl],
-                "chain_semua": peta_chain[pl],
-            })
-
-        self._json(200, {
-            "bigram_plainteks": bigram,
-            "standar": bg_std,
-            "chain": bg_chain,
-            "berulang": baris,
-            "ada_pengulangan": bool(baris),
-        })
 
 
 def main() -> None:
@@ -325,7 +174,7 @@ def main() -> None:
 
     server = ThreadingHTTPServer((HOST, PORT), Penangan)
     print("=" * 66)
-    print("  PLAYCHAIN — Situs Animasi")
+    print("  SECURETEXT — Situs Modified Playfair 6 x 6")
     print("=" * 66)
     print(f"  Buka di peramban : http://{HOST}:{PORT}")
     print("  Hentikan         : Ctrl + C")
