@@ -39,7 +39,7 @@ CHROME = next((p for p in [
 
 BERKAS_KODE = [
     "securetext.py", "jejak.py", "main.py", "uji.py", "server.py",
-    "web/index.html", "web/style.css", "web/app.js",
+    "web/index.html", "web/style.css", "web/kripto.js", "web/app.js",
 ]
 
 

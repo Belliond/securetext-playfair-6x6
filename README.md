@@ -31,10 +31,14 @@ python server.py          # situs web -> http://127.0.0.1:8000
 python securetext.py      # uji cepat modul inti
 python buat_laporan.py    # bangun laporan DOCX
 python dok/tangkapan.py   # buat ulang tangkapan layar laporan (butuh Chrome)
+node dok/uji_kripto_js.mjs # uji port JavaScript terhadap vektor uji
 ```
 
-> Situs **harus** dibuka lewat `python server.py`. Web tidak menghitung apa
-> pun; seluruh langkah dihitung Python lalu diputar sebagai animasi.
+> Situs dapat dijalankan lewat `python server.py` (**mode server**) atau sebagai
+> halaman statis tanpa backend (**mode mandiri**). Pada mode server seluruh
+> langkah dihitung Python; pada mode mandiri `web/kripto.js` — port JavaScript
+> dari modul inti dan `jejak.py` — yang menghitung di peramban. Versi statis
+> tayang di <https://belliond.github.io/securetext-playfair-6x6/>.
 
 ---
 
@@ -47,13 +51,15 @@ python dok/tangkapan.py   # buat ulang tangkapan layar laporan (butuh Chrome)
 | `main.py` | CLI: enkripsi/dekripsi teks dan berkas, tampilkan matriks, jalankan uji |
 | `server.py` | Server web berbasis `http.server`; JSON: `POST /api/proses` (animasi) dan API ruang chat `GET /api/pesan`, `POST /api/kirim`, `POST /api/baca` |
 | `web/` | Antarmuka: `index.html`, `style.css`, `app.js` |
+| `web/kripto.js` | Port JavaScript modul inti + jejak, dipakai mode mandiri (situs tanpa backend) |
 | `uji.py` | 10 kasus uji fungsional + fungsi `jalankan()` |
 | `tes.py` | Pengujian unit (`unittest`) untuk seluruh modul |
 | `buat_laporan.py` | Membangun laporan DOCX (Cover, Daftar Isi, Bab I–V, Daftar Pustaka, Lampiran) |
 | `dok/` | Skrip demo, pembuat tangkapan layar, dan `dok/lampiran/*.png` |
 
 Satu sumber kebenaran: seluruh perhitungan kriptografi ada di `securetext.py`,
-sehingga hasil di CLI, web, dan laporan selalu identik.
+sehingga hasil di CLI, web, dan laporan selalu identik. Pada mode mandiri,
+kesetaraan port JavaScript dijaga oleh pengujian `dok/uji_kripto_js.mjs`.
 
 ---
 
@@ -78,6 +84,10 @@ sekaligus menjadi demo bahwa cipherteks saja tidak cukup.
 > kirim/baca, jadi cerita "server hanya melihat cipherteks" berlaku untuk
 > **data yang tersimpan**, bukan untuk lalu lintas jaringan. Untuk demonstrasi
 > lokal hal ini memadai, tetapi bukan keamanan komunikasi sungguhan.
+
+> Pada **mode mandiri** tidak ada server: enkripsi/dekripsi berjalan di
+> peramban dan pesan hanya tersimpan di memori, sehingga riwayat hilang saat
+> halaman dimuat ulang.
 
 ---
 

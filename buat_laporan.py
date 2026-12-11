@@ -754,8 +754,9 @@ def _bab_iii():
              "berkas statis dan endpoint JSON /api/proses, /api/kirim, serta /api/baca "
              "untuk pertukaran pesan terenkripsi."],
             ["web/", "Antarmuka web (index.html, style.css, app.js): dua HP Enkripsi "
-             "dan Dekripsi, kartu kata kunci, serta animasi langkah proses yang diputar "
-             "dari jejak.py."],
+             "dan Dekripsi, kartu kata kunci, serta animasi langkah proses."],
+            ["web/kripto.js", "Port JavaScript dari modul inti dan perekam jejak "
+             "untuk mode mandiri, sehingga situs dapat berjalan tanpa backend Python."],
             ["uji.py", "Sepuluh kasus uji fungsional beserta fungsi jalankan() yang "
              "dipakai pengujian otomatis dan laporan."],
             ["tes.py", "Pengujian unit memakai unittest untuk seluruh modul."],
@@ -811,6 +812,8 @@ def _bab_iv():
             ["Pustaka tambahan", "python-docx (hanya untuk membuat laporan)"],
             ["Antarmuka web", "http.server dari pustaka standar + HTML/CSS/JavaScript"],
             ["Peramban uji", "Google Chrome (mode headless untuk tangkapan layar)"],
+            ["Runtime mode mandiri", "Node.js (menjalankan uji port JavaScript)"],
+            ["Hosting statis", "GitHub Pages (mode mandiri tanpa backend)"],
             ["Sistem operasi", "Windows"],
         ],
         "Tabel 4.1 Lingkungan implementasi",
@@ -903,14 +906,15 @@ def _bab_iv():
          '            self.grid[rb * 6 + ca])',
          "Gambar 4.4 Tiga aturan Playfair pada matriks 6 x 6")
 
-    h3("4.2.5 Antarmuka Web dan API Ruang Chat")
-    p("Antarmuka web memakai server HTTP dari pustaka standar dan berkomunikasi dengan "
-      "server melalui permintaan fetch (MDN Web Docs, 2026). Server melayani berkas "
-      "statis serta tiga endpoint JSON: POST /api/proses yang memanggil "
-      "jejak.buat_jejak() untuk animasi langkah, POST /api/kirim untuk menyimpan pesan "
-      "terenkripsi, dan POST /api/baca untuk mendekripsi pesan pada tampilan HP "
-      "Enkripsi (Gambar 4.5). Seluruh perhitungan tetap dilakukan di Python, sedangkan "
-      "peramban hanya memutar ulang jejak langkah yang dikirim server.")
+    h3("4.2.5 Antarmuka Web, Mode Mandiri, dan API Ruang Chat")
+    p("Antarmuka web menampilkan dua telepon (HP Enkripsi dan HP Dekripsi) beserta "
+      "panel proses yang memvisualkan matriks 6 x 6, strip pasangan karakter, dan "
+      "langkah aturan Playfair. Halaman ini dapat dijalankan dengan dua cara. Cara "
+      "pertama adalah mode server: halaman berkomunikasi dengan server Python melalui "
+      "permintaan fetch (MDN Web Docs, 2026). Server melayani berkas statis serta tiga "
+      "endpoint JSON: POST /api/proses yang memanggil jejak.buat_jejak() untuk animasi "
+      "langkah, POST /api/kirim untuk menyimpan pesan terenkripsi, dan POST /api/baca "
+      "untuk mendekripsi pesan pada tampilan HP Dekripsi (Gambar 4.5).")
     kode('def do_POST(self):\n'
          '    jalur = urlparse(self.path).path\n'
          '    if jalur == "/api/kirim":\n'
@@ -924,6 +928,20 @@ def _bab_iv():
          '    hasil = buat_jejak(mode, kunci, teks, metadata)\n'
          '    self._json(200, hasil)',
          "Gambar 4.5 Endpoint API pada server web")
+    p("Cara kedua adalah mode mandiri. Berkas web/kripto.js merupakan port JavaScript "
+      "dari modul inti securetext.py dan perekam jejak jejak.py, sehingga enkripsi, "
+      "dekripsi, dan seluruh langkah animasi dapat dihitung langsung di peramban tanpa "
+      "server Python. Berkas web/app.js memakai server Python bila tersedia dan "
+      "beralih ke perhitungan lokal bila tidak. Kesesuaian port JavaScript dengan modul "
+      "Python diverifikasi memakai pengujian dok/uji_kripto_js.mjs dengan vektor uji "
+      "yang sama, yaitu pembentukan matriks, contoh enkripsi, round-trip, dan jumlah "
+      "langkah jejak. Dengan mode ini situs dapat dijalankan sebagai halaman statis "
+      "tanpa backend.")
+    p("Mode mandiri menyimpan pesan hanya di memori peramban, sehingga riwayat pesan "
+      "hilang ketika halaman dimuat ulang. Hal ini dimaklumi karena contoh ini "
+      "ditujukan untuk memperagakan algoritma, bukan untuk penyimpanan pesan permanen.")
+    p("Versi statis (mode mandiri) dipublikasikan melalui GitHub Pages pada alamat "
+      "https://belliond.github.io/securetext-playfair-6x6/.")
 
     h3("4.2.6 Tangkapan Layar Kode Sumber")
     p("Sebagai bukti bagian kode sumber secara bertahap, Gambar 4.6 menampilkan "
@@ -947,8 +965,11 @@ def _bab_iv():
       "menganimasikan dekripsi. Di tengah kedua HP terdapat kartu kata kunci dan panel "
       "proses yang memvisualkan matriks 6 x 6, strip pasangan, serta langkah aturan "
       "Playfair. Warna sorot pada matriks menandai posisi karakter yang sedang diproses, "
-      "sedangkan warna berbeda menandai sel hasil. Karena seluruh jejak langkah berasal "
-      "dari jejak.py, animasi di web selalu identik dengan perhitungan di Python.")
+      "sedangkan warna berbeda menandai sel hasil. Tampilan memakai gaya Neo-Brutalism "
+      "dengan warna blok datar, garis tebal, dan bayangan keras. Pada mode server, "
+      "seluruh jejak langkah berasal dari jejak.py sehingga animasi di web identik "
+      "dengan perhitungan Python; pada mode mandiri, port JavaScript menghasilkan "
+      "langkah yang sama dan telah diverifikasi terhadap vektor uji yang sama.")
 
     h2("4.4 Pengujian Enkripsi dan Dekripsi")
     p("Pengujian fungsional dijalankan memakai modul uji.py yang memuat sepuluh kasus. "
@@ -1123,7 +1144,8 @@ def _lampiran():
         ("kode_uji_py.png", "Lampiran 5 Kode sumber uji.py (kasus uji)"),
         ("kode_web_index_html.png", "Lampiran 6 Kode sumber web/index.html"),
         ("kode_web_style_css.png", "Lampiran 7 Kode sumber web/style.css"),
-        ("kode_web_app_js.png", "Lampiran 8 Kode sumber web/app.js"),
+        ("kode_web_kripto_js.png", "Lampiran 8 Kode sumber web/kripto.js (port JavaScript)"),
+        ("kode_web_app_js.png", "Lampiran 9 Kode sumber web/app.js"),
     ]
     for nama, ket in daftar:
         gambar(nama, ket, lebar=15.0)
