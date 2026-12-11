@@ -150,16 +150,12 @@ function waktuSingkat(s) {
 function renderGrid(matriks, frame, wadah) {
   const posSorot = kumpulanSel(frame ? frame.pos_sel : []);
   const posHasil = kumpulanSel(frame ? frame.pos_hasil : []);
-  // Urutan kemunculan: karakter masukan dulu (pos_sel), lalu hasil (pos_hasil),
-  // supaya terlihat jelas mana yang diambil lebih dulu (bukan serentak).
-  const urut = [
-    ...((frame && frame.pos_sel) || []),
-    ...((frame && frame.pos_hasil) || []),
-  ];
+  // Hanya kotak HASIL (hijau) yang muncul bergantian. Kotak masukan (biru)
+  // dibiarkan tanpa delay sehingga muncul serentak.
   const delay = new Map();
-  urut.forEach((p, i) => {
+  ((frame && frame.pos_hasil) || []).forEach((p, i) => {
     const k = posKey(p[0], p[1]);
-    if (!delay.has(k)) delay.set(k, i * 0.28);
+    if (!delay.has(k)) delay.set(k, 0.5 + i * 0.7);
   });
   wadah.innerHTML = "";
   matriks.forEach((ch, i) => {
@@ -248,7 +244,7 @@ function tampilkanIdle() {
 
 function jedaFrame(f) {
   switch (f.fase) {
-    case "aturan": return 1250;
+    case "aturan": return 1700;
     case "cari": return 900;
     case "pisah": return 520;
     case "selesai": return 1500;
