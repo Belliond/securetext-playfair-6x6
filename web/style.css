@@ -178,6 +178,15 @@ button:disabled{opacity:.45;cursor:not-allowed}
   box-shadow:0 0 0 3px rgba(34,197,94,.16);
 }
 
+.sel.sorot,.sel.hasil{
+  animation:sel-muncul .3s ease both;
+  animation-delay:var(--delay,0s);
+}
+@keyframes sel-muncul{
+  from{opacity:0;transform:scale(.55)}
+  to{opacity:1;transform:none}
+}
+
 .strip{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 0}
 .pas{
   font-family:var(--mono);font-size:16px;

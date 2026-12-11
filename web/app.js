@@ -8,10 +8,13 @@ const KANAN = "Dekripsi";
 
 const state = { data: null, tandaChat: null };
 
+// Id pesan yang animasinya belum selesai: tampil di HP pengirim, disembunyikan
+// di HP penerima sampai animasi selesai.
+const pending = new Set();
+
 const terangLokal = new Map(); // id -> plainteks yang diketahui peramban ini
 const dibukaLokal = new Map(); // id -> plainteks hasil "Buka" pada HP dekripsi
 const panggung = { data: null, index: 0, timer: null, selesai: null };
-const kurangiGerak = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 // ---------------------------------------------------------------------------
 // Sumber data: server Python bila ada, jika tidak dihitung di JS (mode mandiri)
@@ -147,12 +150,24 @@ function waktuSingkat(s) {
 function renderGrid(matriks, frame, wadah) {
   const posSorot = kumpulanSel(frame ? frame.pos_sel : []);
   const posHasil = kumpulanSel(frame ? frame.pos_hasil : []);
+  // Urutan kemunculan: karakter masukan dulu (pos_sel), lalu hasil (pos_hasil),
+  // supaya terlihat jelas mana yang diambil lebih dulu (bukan serentak).
+  const urut = [
+    ...((frame && frame.pos_sel) || []),
+    ...((frame && frame.pos_hasil) || []),
+  ];
+  const delay = new Map();
+  urut.forEach((p, i) => {
+    const k = posKey(p[0], p[1]);
+    if (!delay.has(k)) delay.set(k, i * 0.28);
+  });
   wadah.innerHTML = "";
   matriks.forEach((ch, i) => {
     const d = document.createElement("div");
     d.className = "sel";
     if (posSorot.has(i)) d.classList.add("sorot");
     if (posHasil.has(i)) d.classList.add("hasil");
+    if (delay.has(i)) d.style.setProperty("--delay", delay.get(i) + "s");
     d.textContent = ch;
     wadah.appendChild(d);
   });
@@ -264,16 +279,20 @@ function lanjutPanggung() {
   }, jedaFrame(f));
 }
 
+// Gulirkan panel ke layar — penting di HP, tempat panel berada di bawah HP.
+function tampilkanPanel() {
+  const p = el("proses");
+  if (!p) return;
+  const r = p.getBoundingClientRect();
+  const terlihat = r.top < window.innerHeight - 80 && r.bottom > 80;
+  if (!terlihat) p.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
 function mulaiProses(data, saatSelesai) {
   if (panggung.selesai) selesaikanPanggung();
   panggung.data = data;
   panggung.selesai = saatSelesai || null;
-
-  if (kurangiGerak.matches) {
-    gambarPanggung(data.langkah.length - 1);
-    selesaikanPanggung();
-    return;
-  }
+  tampilkanPanel();
   gambarPanggung(0);
   lanjutPanggung();
 }
@@ -343,9 +362,12 @@ function isiHP(wadah, daftar, bikin, kosong) {
 }
 
 function gambarChat(daftar) {
-  isiHP(el("hp-kiri-pesan"), daftar, gelembungTerang,
+  // Pesan yang animasinya belum selesai hanya tampil di HP pengirimnya.
+  const untukKiri = daftar.filter((m) => !(pending.has(m.id) && m.pengirim !== KIRI));
+  const untukKanan = daftar.filter((m) => !(pending.has(m.id) && m.pengirim !== KANAN));
+  isiHP(el("hp-kiri-pesan"), untukKiri, gelembungTerang,
     "Belum ada pesan. Kirim yang pertama.");
-  isiHP(el("hp-kanan-pesan"), daftar, gelembungSandi,
+  isiHP(el("hp-kanan-pesan"), untukKanan, gelembungSandi,
     "Menunggu pesan.");
 }
 
@@ -372,7 +394,7 @@ async function muatPesan() {
   try {
     const daftar = await api.pesan();
     const tanda = daftar.map((m) => m.id).join(",") + "|" +
-      [...dibukaLokal.keys()].join(",");
+      [...dibukaLokal.keys()].join(",") + "|" + [...pending].join(",");
     if (tanda === state.tandaChat) return;
     state.tandaChat = tanda;
     await lengkapiTerang(daftar);
@@ -415,6 +437,12 @@ async function kirim(arah) {
       return;
     }
 
+    // Tampilkan langsung di HP pengirim; HP penerima menunggu animasi selesai.
+    if (kiri) terangLokal.set(kirimHasil.id, teks);
+    pending.add(kirimHasil.id);
+    teksEl.value = "";
+    await muatPesan();
+
     let proses = null;
     try {
       // Enkripsi: jejak dibuat dari plainteks asli (bukan cipherteks), agar
@@ -424,22 +452,20 @@ async function kirim(arah) {
     } catch (e) {
       /* tampilkan tanpa animasi bila jejak gagal */
     }
-    teksEl.value = "";
 
-    const tampilkan = async () => {
-      if (kiri) {
-        terangLokal.set(kirimHasil.id, teks);
-      } else if (proses) {
+    const selesai = async () => {
+      if (!kiri && proses) {
         terangLokal.set(kirimHasil.id, proses.hasil);
         dibukaLokal.set(kirimHasil.id, proses.hasil);
       }
+      pending.delete(kirimHasil.id);
       await muatPesan();
     };
 
     if (proses) {
-      mulaiProses(proses, tampilkan);
+      mulaiProses(proses, selesai);
     } else {
-      await tampilkan();
+      await selesai();
     }
   } catch (e) {
     tampilkanGalatChat("Terjadi kesalahan: " + e.message);
