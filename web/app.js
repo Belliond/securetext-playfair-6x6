@@ -552,23 +552,70 @@ function tutupKartuSerangan() {
   el("buka-serangan").textContent = "Simulasi Serangan";
 }
 
-function jalankanAnimasiSerangan(cipherteks, metadata) {
-  const usik = Kripto.usikMetadata(metadata);
-  el("serangan-paket").textContent = cipherteks;
-  el("serangan-meta-paket").textContent = JSON.stringify(metadata);
-  el("serangan-pola").textContent = Kripto.kerangka(cipherteks, metadata);
-  el("serangan-ubah").textContent = usik
-    ? `[${usik.posisi}, "${usik.dari}"]  ->  [${usik.posisi}, "${usik.ke}"]`
-    : "(tidak ada karakter untuk diubah)";
-  el("serangan-buka").textContent = usik
-    ? Kripto.SecureText(el("kunci").value).dekripsi(cipherteks, usik.metadata)
-    : Kripto.SecureText(el("kunci").value).dekripsi(cipherteks, metadata);
-  document.querySelectorAll("#kartu-serangan .serangan-langkah li")
-    .forEach((li) => li.classList.add("tampil"));
-  el("kartu-serangan").querySelector('[data-langkah="3"]').hidden = !usik;
+let timerSerangan = [];
+
+function hentikanAnimasiSerangan() {
+  timerSerangan.forEach((t) => { clearTimeout(t); clearInterval(t); });
+  timerSerangan = [];
 }
 
-function hentikanAnimasiSerangan() {}
+function jalankanAnimasiSerangan(cipherteks, metadata) {
+  hentikanAnimasiSerangan();
+  const usik = Kripto.usikMetadata(metadata);
+  const pola = Kripto.kerangka(cipherteks, metadata);
+  const buka = usik
+    ? Kripto.SecureText(el("kunci").value).dekripsi(cipherteks, usik.metadata)
+    : Kripto.SecureText(el("kunci").value).dekripsi(cipherteks, metadata);
+
+  el("serangan-paket").textContent = "";
+  el("serangan-meta-paket").textContent = "";
+  el("serangan-pola").textContent = "";
+  el("serangan-ubah").textContent = usik
+    ? `[${usik.posisi}, "${usik.dari}"]  ->  [${usik.posisi}, "${usik.ke}"]`
+    : "";
+  el("serangan-buka").textContent = "";
+  const langkah = [...document.querySelectorAll("#kartu-serangan .serangan-langkah li")];
+  langkah.forEach((li) => { li.classList.remove("tampil", "sorot"); li.hidden = false; });
+  langkah[2].hidden = !usik;
+
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    langkah.forEach((li) => li.classList.add("tampil"));
+    el("serangan-paket").textContent = cipherteks;
+    el("serangan-meta-paket").textContent = JSON.stringify(metadata);
+    el("serangan-pola").textContent = pola;
+    el("serangan-buka").textContent = buka;
+    return;
+  }
+
+  const tampil = (i) => langkah[i].classList.add("tampil");
+  const isiPerlahan = (node, teks, jeda) => {
+    [...teks].forEach((ch, i) => {
+      timerSerangan.push(setTimeout(() => { node.textContent += ch; }, i * jeda));
+    });
+    return teks.length * jeda;
+  };
+
+  let t = 0;
+  timerSerangan.push(setTimeout(() => {
+    tampil(0);
+    el("serangan-paket").textContent = cipherteks;
+    el("serangan-meta-paket").textContent = JSON.stringify(metadata);
+  }, t));
+  t += 1400;
+  timerSerangan.push(setTimeout(() => { tampil(1); }, t));
+  t += 500 + isiPerlahan(el("serangan-pola"), pola, 90);
+  if (usik) {
+    timerSerangan.push(setTimeout(() => {
+      tampil(2);
+      langkah[2].classList.add("sorot");
+    }, t));
+    t += 1400;
+  }
+  timerSerangan.push(setTimeout(() => {
+    tampil(3);
+    el("serangan-buka").textContent = buka;
+  }, t));
+}
 
 function pasangTab(nama) {
   const berhasil = nama === "berhasil";

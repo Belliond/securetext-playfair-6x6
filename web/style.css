@@ -327,6 +327,14 @@ button:disabled{opacity:.45;cursor:not-allowed;box-shadow:var(--bayang-kecil);tr
 @media (prefers-reduced-motion: reduce){
   .serangan-langkah li{opacity:1;transition:none}
 }
+@keyframes serangan-sorot{
+  0%,100%{background:#fff}
+  50%{background:#ffd6d6;border-color:var(--merah)}
+}
+.serangan-langkah li.sorot{animation:serangan-sorot .6s ease-in-out 2}
+@media (prefers-reduced-motion: reduce){
+  .serangan-langkah li.sorot{animation:none}
+}
 .kunci-kartu{
   display:flex;align-items:center;gap:10px;
   margin:0;
