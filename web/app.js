@@ -588,9 +588,9 @@ function jalankanAnimasiSerangan(cipherteks, metadata) {
   }
 
   const tampil = (i) => langkah[i].classList.add("tampil");
-  const isiPerlahan = (node, teks, jeda) => {
+  const isiPerlahan = (node, teks, jeda, mulai) => {
     [...teks].forEach((ch, i) => {
-      timerSerangan.push(setTimeout(() => { node.textContent += ch; }, i * jeda));
+      timerSerangan.push(setTimeout(() => { node.textContent += ch; }, mulai + i * jeda));
     });
     return teks.length * jeda;
   };
@@ -603,7 +603,8 @@ function jalankanAnimasiSerangan(cipherteks, metadata) {
   }, t));
   t += 1400;
   timerSerangan.push(setTimeout(() => { tampil(1); }, t));
-  t += 500 + isiPerlahan(el("serangan-pola"), pola, 90);
+  t += 500;
+  t += isiPerlahan(el("serangan-pola"), pola, 90, t);
   if (usik) {
     timerSerangan.push(setTimeout(() => {
       tampil(2);
