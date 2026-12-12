@@ -371,7 +371,7 @@ Expected: `Ran 38 tests ... OK`. Catatan: `TestLaporan` menulis ulang DOCX di ak
 - [ ] **Step 2: Uji lima kasus Review Focus di peramban**
 
 Dengan server statis berjalan:
-1. Kirim `arya gay 100` dari HP kiri, lalu klik "Simulasi Serangan" → paket `HAZGAFZ23U3U`, kerangka `xxxx xxx XXX`, ubahan `[8, " "] -> [8, "-"]`, hasil `arya-gay-100`.
+1. Kirim `arya gay 100` dari HP kiri, lalu klik "Simulasi Serangan" → paket `HAZGAFZ23U3U`, kerangka `xxxx xxx XXX`, ubahan `[8, " "] -> [8, "-"]`, hasil `arya gay-100`.
 2. Tutup panel, pastikan bubble di HP kanan masih menampilkan `arya gay 100` (metadata tidak rusak).
 3. Muat ulang halaman dengan penyimpanan kosong, klik tombol → panel tetap jalan memakai `Halo, Dunia!`.
 4. Kirim `HELLO`, klik tombol → tiga langkah, tanpa galat.
