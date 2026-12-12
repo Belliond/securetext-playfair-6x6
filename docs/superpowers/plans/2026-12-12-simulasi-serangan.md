@@ -45,7 +45,7 @@
 Tambahkan setelah baris `samakan(st.dekripsi(ct, meta), "Halo, Dunia!", "round-trip Halo, Dunia!");` di `dok/uji_kripto_js.mjs`:
 
 ```js
-samakan(K.kerangka("SHNPFXJODS", meta), "Xxxx, Xxxx!", "kerangka Halo, Dunia!");
+samakan(K.kerangka("SHNPFXJODS", meta), "Xxxx, Xxxxx!", "kerangka Halo, Dunia!");
 const [ctH, metaH] = st.enkripsi("HELLO");
 samakan(K.kerangka(ctH, metaH), "XXXXX", "kerangka tanpa buang/kecil");
 ```
@@ -114,7 +114,7 @@ class TestSerangan(unittest.TestCase):
     def test_kerangka_bocor(self):
         import serangan
         ct, meta = SecureText(KUNCI).enkripsi("Halo, Dunia!")
-        self.assertEqual(serangan.kerangka(ct, meta), "Xxxx, Xxxx!")
+        self.assertEqual(serangan.kerangka(ct, meta), "Xxxx, Xxxxx!")
 
     def test_kerangka_tanpa_buang(self):
         import serangan
@@ -159,7 +159,7 @@ Expected: 5 tes PASS.
 - [ ] **Step 5: Cek keluaran CLI**
 
 Run: `python serangan.py`
-Expected: menampilkan `Xxxx, Xxxx!`, `Halo, Dunia?`, `Halo, Dunia!X`, `Transfer 5000`, dan bagian gagal dengan `3.72e+41` serta `Clmo, Jugqs!`.
+Expected: menampilkan `Xxxx, Xxxxx!`, `Halo, Dunia?`, `Halo, Dunia!X`, `Transfer 5000`, dan bagian gagal dengan `3.72e+41` serta `Clmo, Jugqs!`.
 
 - [ ] **Step 6: Commit**
 
@@ -220,7 +220,7 @@ Tambahkan state `let sasaranSerangan = null;` dan fungsi:
 - [ ] **Step 4: Verifikasi di browser**
 
 Run: `python server.py` lalu buka `http://127.0.0.1:8000/`
-Expected: tombol *Simulasi Serangan* membuka modal; tab Berhasil menampilkan kerangka `Xxxx, Xxxx!`; ubah `"!"`→`"?"` di textarea dan *Terapkan* → `Halo, Dunia?`; tab Gagal → `3.72e+41` dan `Clmo, Jugqs!`.
+Expected: tombol *Simulasi Serangan* membuka modal; tab Berhasil menampilkan kerangka `Xxxx, Xxxxx!`; ubah `"!"`→`"?"` di textarea dan *Terapkan* → `Halo, Dunia?`; tab Gagal → `3.72e+41` dan `Clmo, Jugqs!`.
 
 - [ ] **Step 5: Pastikan uji JS tetap lulus**
 

@@ -23,7 +23,7 @@ terhadap SecureText. Dosen tidak menyebut lokasi; spesifikasi mewajibkan bagian
   → mendapat kerangka plainteks.
   Vektor: `Halo, Dunia!` → ct `SHNPFXJODS`, meta
   `{"v":1,"sisip":[9],"buang":[[4,","],[5," "],[11,"!"]],"kecil":[1,2,3,5,6,7,8]}`
-  → kerangka `Xxxx, Xxxx!` (`X` = posisi kapital, `x` = posisi kecil; huruf asli
+  → kerangka `Xxxx, Xxxxx!` (`X` = posisi kapital, `x` = posisi kecil; huruf asli
   tetap rahasia).
 - **Aktif (manipulasi metadata):** Eve mengubah metadata → plaintext Bob berubah tanpa error.
   - `buang` `!`→`?` → `Halo, Dunia?`
