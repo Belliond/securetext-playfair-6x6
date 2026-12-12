@@ -99,6 +99,37 @@
         <svg class="ikon-mini" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
         <p id="proses-teks" class="proses-teks">Kirim pesan dari salah satu HP untuk melihat proses enkripsi/dekripsi.</p>
       </div>
+
+      <div id="kartu-serangan" class="serangan-kartu" aria-live="polite" hidden>
+        <p class="serangan-kartu-judul">Simulasi Serangan</p>
+        <ol class="serangan-langkah">
+          <li data-langkah="1">
+            <b>Eve menyadap paket</b>
+            <code id="serangan-paket"></code>
+            <code id="serangan-meta-paket" class="serangan-meta-paket"></code>
+            <span class="serangan-note">Dua barang ini, tanpa kunci.</span>
+          </li>
+          <li data-langkah="2">
+            <b>Struktur pesan bocor</b>
+            <code id="serangan-pola"></code>
+            <span class="serangan-note">Tanpa kunci pun, pola pesan terbaca.</span>
+          </li>
+          <li data-langkah="3">
+            <b>Eve mengubah metadata</b>
+            <code id="serangan-ubah"></code>
+            <span class="serangan-note">Cipherteks tidak disentuh sama sekali.</span>
+          </li>
+          <li data-langkah="4">
+            <b>Bob membuka pesan</b>
+            <code id="serangan-buka" class="serangan-hasil-eve"></code>
+            <span class="serangan-note">Bob memakai kunci asli. Hasilnya sudah diubah Eve.</span>
+          </li>
+        </ol>
+        <div class="serangan-aksi">
+          <button id="ulang-serangan" type="button">Putar ulang</button>
+          <button id="detail-serangan" type="button">Ubah metadata sendiri</button>
+        </div>
+      </div>
     </div>
 
     <!-- ============ HP KANAN: DEKRIPSI ============ -->

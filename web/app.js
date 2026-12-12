@@ -22,7 +22,7 @@ const panggung = { data: null, index: 0, timer: null, selesai: null };
 
 const METADATA_KOSONG = { v: 1, sisip: [], buang: [], kecil: [] };
 
-// Penyimpanan lokal: HANYA cipherteks + metadata + kunci, tanpa plainteks.
+// Penyimpanan lokal: HANYA cipherteks + metadata, tanpa plainteks maupun kunci.
 // Dipakai hanya saat backend tidak tersedia (mis. dibuka statis di GitHub Pages).
 const toko = {
   pesan: [],
@@ -518,6 +518,58 @@ function tutupSerangan() {
   el("modal-serangan").hidden = true;
 }
 
+// Saklar dua arah: kartu tengah <-> panel animasi serangan.
+let seranganAktif = false;
+
+async function toggleSerangan() {
+  if (seranganAktif) { tutupKartuSerangan(); return; }
+  try {
+    const daftar = await api.pesan();
+    let cipherteks, metadata;
+    if (daftar.length) {
+      const m = daftar[daftar.length - 1];
+      cipherteks = m.cipherteks;
+      metadata = m.metadata;
+    } else {
+      [cipherteks, metadata] = Kripto.SecureText(el("kunci").value).enkripsi("Halo, Dunia!");
+    }
+    sasaranSerangan = { cipherteks, metadata };
+    seranganAktif = true;
+    el("proses").classList.add("mode-serangan");
+    el("kartu-serangan").hidden = false;
+    el("buka-serangan").textContent = "Kembali ke Matriks";
+    jalankanAnimasiSerangan(cipherteks, metadata);
+  } catch (e) {
+    tampilkanGalatChat(e.message);
+  }
+}
+
+function tutupKartuSerangan() {
+  seranganAktif = false;
+  hentikanAnimasiSerangan();
+  el("proses").classList.remove("mode-serangan");
+  el("kartu-serangan").hidden = true;
+  el("buka-serangan").textContent = "Simulasi Serangan";
+}
+
+function jalankanAnimasiSerangan(cipherteks, metadata) {
+  const usik = Kripto.usikMetadata(metadata);
+  el("serangan-paket").textContent = cipherteks;
+  el("serangan-meta-paket").textContent = JSON.stringify(metadata);
+  el("serangan-pola").textContent = Kripto.kerangka(cipherteks, metadata);
+  el("serangan-ubah").textContent = usik
+    ? `[${usik.posisi}, "${usik.dari}"]  ->  [${usik.posisi}, "${usik.ke}"]`
+    : "(tidak ada karakter untuk diubah)";
+  el("serangan-buka").textContent = usik
+    ? Kripto.SecureText(el("kunci").value).dekripsi(cipherteks, usik.metadata)
+    : Kripto.SecureText(el("kunci").value).dekripsi(cipherteks, metadata);
+  document.querySelectorAll("#kartu-serangan .serangan-langkah li")
+    .forEach((li) => li.classList.add("tampil"));
+  el("kartu-serangan").querySelector('[data-langkah="3"]').hidden = !usik;
+}
+
+function hentikanAnimasiSerangan() {}
+
 function pasangTab(nama) {
   const berhasil = nama === "berhasil";
   el("serangan-berhasil").hidden = !berhasil;
@@ -590,7 +642,11 @@ el("kunci").addEventListener("input", () => {
 });
 
 // Modal "Simulasi Serangan".
-el("buka-serangan").addEventListener("click", () => bukaSerangan());
+el("buka-serangan").addEventListener("click", toggleSerangan);
+el("ulang-serangan").addEventListener("click", () => {
+  if (sasaranSerangan) jalankanAnimasiSerangan(sasaranSerangan.cipherteks, sasaranSerangan.metadata);
+});
+el("detail-serangan").addEventListener("click", () => bukaSerangan());
 el("tutup-serangan").addEventListener("click", tutupSerangan);
 el("tab-berhasil").addEventListener("click", () => pasangTab("berhasil"));
 el("tab-gagal").addEventListener("click", () => pasangTab("gagal"));
@@ -607,6 +663,9 @@ el("modal-serangan").addEventListener("click", (e) => {
   await muatPesan();
   // Polling hanya perlu saat memakai server (server bisa berubah dari luar).
   if (api.server) setInterval(muatPesan, 4000);
-  // Dipakai tangkapan layar: ?serangan=1 membuka modal otomatis.
-  if (new URLSearchParams(location.search).get("serangan")) await bukaSerangan();
+  // Dipakai tangkapan layar: ?serangan=1 membuka modal, ?serangan=kartu membuka
+  // panel animasi pada kartu tengah.
+  const modeSerangan = new URLSearchParams(location.search).get("serangan");
+  if (modeSerangan === "kartu") await toggleSerangan();
+  else if (modeSerangan) await bukaSerangan();
 })();
