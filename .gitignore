@@ -29,3 +29,7 @@ desktop.ini
 
 # Materi kuliah (bukan karya, berukuran besar)
 materi/
+
+# Berkas kerja skill superpowers (ledger, brief)
+.superpowers/
+
