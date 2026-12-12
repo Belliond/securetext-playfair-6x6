@@ -372,9 +372,20 @@ const Kripto = (() => {
     return out;
   }
 
+  // Salin metadata lalu ganti karakter pada entri buang terakhir.
+  function usikMetadata(metadata) {
+    const buang = (metadata.buang || []).map(([p, c]) => [p, c]);
+    if (!buang.length) return null;
+    const [posisi, dari] = buang[buang.length - 1];
+    const peta = { " ": "-", "!": "?", ",": "." };
+    const ke = peta[dari] || "?";
+    buang[buang.length - 1] = [posisi, ke];
+    return { metadata: { ...metadata, buang }, posisi, dari, ke };
+  }
+
   return {
     SET, UKURAN, FILLER, SecureText: securetext,
-    normalisasi, buatMatriks, pulihkanFormat, buatJejak, kerangka,
+    normalisasi, buatMatriks, pulihkanFormat, buatJejak, kerangka, usikMetadata,
     metadataKosong: { v: 1, sisip: [], buang: [], kecil: [] },
   };
 })();

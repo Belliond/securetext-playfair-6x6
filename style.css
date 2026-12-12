@@ -310,6 +310,31 @@ button:disabled{opacity:.45;cursor:not-allowed;box-shadow:var(--bayang-kecil);tr
   min-height:620px;
   display:flex;flex-direction:column;gap:14px;
 }
+/* Saklar: kartu tengah berganti isi saat mode serangan aktif. */
+.proses.mode-serangan > :not(#kartu-serangan){display:none}
+.serangan-kartu{display:flex;flex-direction:column;gap:12px}
+.serangan-kartu[hidden]{display:none}
+.serangan-kartu-judul{margin:0;font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:1px}
+.serangan-langkah{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.serangan-langkah li{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border:3px solid var(--tinta);background:#fff;opacity:.25;transition:opacity .3s}
+.serangan-langkah li[hidden]{display:none}
+.serangan-langkah li.tampil{opacity:1}
+.serangan-langkah code{font-size:15px;letter-spacing:.5px;word-break:break-all}
+.serangan-meta-paket{font-size:11px;letter-spacing:0;opacity:.8}
+.serangan-note{font-size:12px;font-weight:700}
+.serangan-hasil-eve{color:#0a7a2f;font-weight:900}
+.serangan-aksi{display:flex;gap:8px;flex-wrap:wrap}
+@media (prefers-reduced-motion: reduce){
+  .serangan-langkah li{opacity:1;transition:none}
+}
+@keyframes serangan-sorot{
+  0%,100%{background:#fff}
+  50%{background:#ffd6d6;border-color:var(--merah)}
+}
+.serangan-langkah li.sorot{animation:serangan-sorot .6s ease-in-out 2}
+@media (prefers-reduced-motion: reduce){
+  .serangan-langkah li.sorot{animation:none}
+}
 .kunci-kartu{
   display:flex;align-items:center;gap:10px;
   margin:0;
