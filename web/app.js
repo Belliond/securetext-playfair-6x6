@@ -492,22 +492,26 @@ async function bukaPesan(m) {
 let sasaranSerangan = null; // { cipherteks, metadata } pesan yang diserang
 
 async function bukaSerangan() {
-  const daftar = await api.pesan();
-  let cipherteks, metadata;
-  if (daftar.length) {
-    const m = daftar[daftar.length - 1];
-    cipherteks = m.cipherteks;
-    metadata = m.metadata;
-  } else {
-    [cipherteks, metadata] = Kripto.SecureText(el("kunci").value).enkripsi("Halo, Dunia!");
+  try {
+    const daftar = await api.pesan();
+    let cipherteks, metadata;
+    if (daftar.length) {
+      const m = daftar[daftar.length - 1];
+      cipherteks = m.cipherteks;
+      metadata = m.metadata;
+    } else {
+      [cipherteks, metadata] = Kripto.SecureText(el("kunci").value).enkripsi("Halo, Dunia!");
+    }
+    sasaranSerangan = { cipherteks, metadata };
+    el("serangan-ct").textContent = cipherteks;
+    el("serangan-meta").value = JSON.stringify(metadata, null, 2);
+    el("serangan-kerangka").textContent = Kripto.kerangka(cipherteks, metadata);
+    el("serangan-hasil").textContent = "\u2014";
+    el("modal-serangan").hidden = false;
+    pasangTab("berhasil");
+  } catch (e) {
+    tampilkanGalatChat(e.message);
   }
-  sasaranSerangan = { cipherteks, metadata };
-  el("serangan-ct").textContent = cipherteks;
-  el("serangan-meta").value = JSON.stringify(metadata, null, 2);
-  el("serangan-kerangka").textContent = Kripto.kerangka(cipherteks, metadata);
-  el("serangan-hasil").textContent = "\u2014";
-  el("modal-serangan").hidden = false;
-  pasangTab("berhasil");
 }
 
 function tutupSerangan() {

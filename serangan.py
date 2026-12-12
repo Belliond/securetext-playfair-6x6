@@ -173,7 +173,7 @@ def main() -> None:
 
     print("\n-- MODE 2: SERANGAN GAGAL --")
     print(f" Ruang kunci 36!     : {g['ruang']:.2e}")
-    print(f" Laju tebak          : {10 ** 9} kunci/detik")
+    print(f" Laju tebak          : {estimasi_bruteforce()['laju']} kunci/detik")
     print(f" Waktu brute force   : {g['tahun']:.2e} tahun  (gagal secara komputasi)")
     print(f" Kunci salah         : {g['kunci_salah']}")
     print(f" Hasil dekripsi      : {g['hasil_salah']}")

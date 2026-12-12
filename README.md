@@ -29,6 +29,7 @@ python uji.py             # 10 kasus uji + keluaran ringkas
 python -m unittest -v tes # seluruh pengujian unit
 python server.py          # situs web -> http://127.0.0.1:8000
 python securetext.py      # uji cepat modul inti
+python serangan.py        # simulasi serangan (mode berhasil & gagal)
 python buat_laporan.py    # bangun laporan DOCX
 python dok/tangkapan.py   # buat ulang tangkapan layar laporan (butuh Chrome)
 node dok/uji_kripto_js.mjs # uji port JavaScript terhadap vektor uji
@@ -54,6 +55,7 @@ node dok/uji_kripto_js.mjs # uji port JavaScript terhadap vektor uji
 | `web/kripto.js` | Port JavaScript modul inti + jejak, dipakai mode mandiri (situs tanpa backend) |
 | `uji.py` | 10 kasus uji fungsional + fungsi `jalankan()` |
 | `tes.py` | Pengujian unit (`unittest`) untuk seluruh modul |
+| `serangan.py` | Demo CLI dua kelas serangan (berhasil/gagal) terhadap skema SecureText |
 | `buat_laporan.py` | Membangun laporan DOCX (Cover, Daftar Isi, Bab I–V, Daftar Pustaka, Lampiran) |
 | `dok/` | Skrip demo, pembuat tangkapan layar, dan `dok/lampiran/*.png` |
 
@@ -147,7 +149,7 @@ pasangan, tiga aturan Playfair, round-trip, CLI, jejak, dan laporan.
 ## Simulasi Serangan
 
 `python serangan.py` mencetak dua mode, dan tombol **Simulasi Serangan** di web
-membuka keduanya lewat tab **Berhasil** dan **Gagal**:
+membuka keduanya lewat tab **Serangan Berhasil** dan **Serangan Gagal**:
 
 - **Berhasil** — metadata (`buang`, `kecil`) tidak terproteksi, jadi penyerang
   tanpa kunci menyusun kerangka plainteks, dan mengubah metadata membuat

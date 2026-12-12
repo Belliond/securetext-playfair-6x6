@@ -5,9 +5,11 @@
 
  Menghasilkan PNG nyata lewat Chrome headless untuk Bab IV laporan:
 
-   1. Tampilan web SecureText (server dijalankan sementara).
+   1. Tampilan web SecureText (server dijalankan sementara), termasuk modal
+      "Simulasi Serangan" lewat `?serangan=1`.
    2. Keluaran `python uji.py` dalam gaya terminal.
-   3. Listing kode sumber tiap berkas.
+   3. Keluaran `python serangan.py` dalam gaya terminal.
+   4. Listing kode sumber tiap berkas.
 
  Jalankan: python dok/tangkapan.py
 =============================================================================

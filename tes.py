@@ -248,7 +248,7 @@ class TestSerangan(unittest.TestCase):
     def test_ciphertext_only_gagal(self):
         import serangan
         g = serangan.serangan_gagal(KUNCI)
-        self.assertNotEqual(g["hasil_salah"], "Halo, Dunia!")
+        self.assertEqual(g["hasil_salah"], "Clmo, Jugqs!")
 
 
 if __name__ == "__main__":
