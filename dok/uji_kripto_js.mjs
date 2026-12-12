@@ -25,6 +25,10 @@ samakan(meta, { v: 1, sisip: [9], buang: [[4, ","], [5, " "], [11, "!"]],
   kecil: [1, 2, 3, 5, 6, 7, 8] }, "Halo, Dunia! metadata");
 samakan(st.dekripsi(ct, meta), "Halo, Dunia!", "round-trip Halo, Dunia!");
 
+samakan(K.kerangka("SHNPFXJODS", meta), "Xxxx, Xxxxx!", "kerangka Halo, Dunia!");
+const [ctH, metaH] = st.enkripsi("HELLO");
+samakan(K.kerangka(ctH, metaH), "XXXXX", "kerangka tanpa buang/kecil");
+
 for (const s of ["XEROX ZOO QUEUE 2026", "AAAA", "z9z9", "abc123", "BALLOON"]) {
   const [c, m] = st.enkripsi(s);
   samakan(st.dekripsi(c, m), s, `round-trip ${JSON.stringify(s)}`);
