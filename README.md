@@ -144,6 +144,22 @@ pasangan, tiga aturan Playfair, round-trip, CLI, jejak, dan laporan.
 
 ---
 
+## Simulasi Serangan
+
+`python serangan.py` mencetak dua mode, dan tombol **Simulasi Serangan** di web
+membuka keduanya lewat tab **Berhasil** dan **Gagal**:
+
+- **Berhasil** — metadata (`buang`, `kecil`) tidak terproteksi, jadi penyerang
+  tanpa kunci menyusun kerangka plainteks, dan mengubah metadata membuat
+  plainteks hasil dekripsi berubah tanpa galat.
+- **Gagal** — ruang kunci 36! tak terjelajahi, dan dekripsi ciphertext-only
+  dengan kunci salah menghasilkan sampah.
+
+Artinya yang bocor adalah metadata tanpa proteksi integritas, sedangkan inti
+cipher tetap tahan brute force.
+
+---
+
 ## Catatan
 
 SecureText adalah cipher klasik yang tetap memakai tiga aturan Playfair. Ia
