@@ -793,6 +793,20 @@ def _bab_iii():
     )
     p("Kriteria keberhasilan setiap kasus adalah keluaran benar atau tidaknya pada "
       "pemeriksaan yang telah ditetapkan, dan seluruh kasus diharapkan lulus.")
+    p("Di luar pengujian fungsional, dilakukan pula pengujian keamanan yang mencoba "
+      "empat serangan terhadap SecureText: dua serangan yang diharapkan berhasil dan "
+      "dua serangan yang diharapkan gagal. Rancangannya ditunjukkan pada Tabel 3.4.")
+    tabel(
+        ["Serangan", "Jenis", "Hasil yang diharapkan"],
+        [
+            ["Kebocoran metadata", "Pasif", "Kerangka plainteks terbaca"],
+            ["Manipulasi metadata", "Aktif", "Plainteks berubah tanpa galat"],
+            ["Brute force kunci", "Exhaustive", "Gagal (ruang 36!)"],
+            ["Ciphertext-only", "Tanpa kunci", "Gagal (keluaran sampah)"],
+        ],
+        "Tabel 3.4 Rancangan pengujian serangan",
+        lebar=[4.0, 3.0, 8.5],
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -1034,7 +1048,40 @@ def _bab_iv():
          "Verifikasi : BERHASIL, X dan Z asli tidak terhapus",
          "Gambar 4.11 Pengujian filler asli yang tidak termakan")
 
-    h2("4.6 Pembahasan")
+    h2("4.6 Pengujian Simulasi Serangan")
+    p("Pengujian keamanan dijalankan memakai program serangan.py yang mencoba empat "
+      "vektor serangan terhadap pesan contoh. Dua vektor pertama berhasil dan dua "
+      "vektor berikutnya gagal, seperti diuraikan pada subbab berikut.")
+
+    h3("4.6.1 Serangan Berhasil")
+    p("Serangan pasif memanfaatkan metadata yang menyertai cipherteks. Untuk pesan "
+      "Halo, Dunia! dengan cipherteks SHNPFXJODS, metadata "
+      "{\"v\":1,\"sisip\":[9],\"buang\":[[4,\",\"],[5,\" \"],[11,\"!\"]],"
+      "\"kecil\":[1,2,3,5,6,7,8]} dapat dibaca penyerang tanpa kunci. Dari posisi "
+      "huruf kecil, posisi tanda baca, dan posisi filler, penyerang menyusun kerangka "
+      "Xxxx, Xxxxx! sehingga pola plainteks terbaca meskipun huruf aslinya tetap "
+      "rahasia.")
+    p("Serangan aktif mengubah metadata tersebut, dan plainteks yang dipulihkan ikut "
+      "berubah tanpa galat apa pun. Mengubah tanda seru menjadi tanda tanya pada daftar "
+      "buang menghasilkan Halo, Dunia?; menghapus penanda sisip menghasilkan "
+      "Halo, Dunia!X; dan menambahkan satu angka pada metadata pesan Transfer 500 "
+      "menghasilkan Transfer 5000. Keluaran kedua mode ini diperlihatkan pada "
+      "Gambar 4.12.")
+    gambar("serangan.png", "Gambar 4.12 Keluaran simulasi serangan (dua mode)")
+
+    h3("4.6.2 Serangan Gagal")
+    p("Serangan brute force atas kunci dihalangi oleh besarnya ruang kunci. Matriks "
+      "6 x 6 alfanumerik disusun dari 36 karakter, sehingga jumlah kunci yang mungkin "
+      "adalah 36! atau sekitar 3,72 x 10^41. Pada laju 10^9 kunci per detik, pencarian "
+      "menyeluruh memerlukan waktu sekitar 1,18 x 10^25 tahun, jauh melampaui usia alam "
+      "semesta, sehingga serangan ini gagal secara komputasi.")
+    p("Serangan ciphertext-only juga gagal. Tanpa kunci yang benar, misalnya memakai "
+      "kunci SALAH, dekripsi tidak menghasilkan plainteks melainkan keluaran sampah "
+      "Clmo, Jugqs!. Modal simulasi serangan pada antarmuka web diperlihatkan pada "
+      "Gambar 4.13.")
+    gambar("serangan_web.png", "Gambar 4.13 Modal simulasi serangan pada antarmuka web")
+
+    h2("4.7 Pembahasan")
     p("Hasil pengujian menunjukkan bahwa SecureText melengkapi Playfair standar pada "
       "aspek yang telah dirumuskan pada Bab I. Perluasan matriks menjadi 6 x 6 "
       "alfanumerik memungkinkan pemrosesan huruf dan angka tanpa penyatuan karakter, "
@@ -1051,7 +1098,9 @@ def _bab_iv():
       "sehingga perubahan padanya akan mengubah hasil pemulihan format. Dengan demikian, "
       "nilai utama SecureText terletak pada aspek pembelajaran: mempertahankan kebenaran "
       "tiga aturan Playfair sementara menutup kelemahan praktis pada tahap persiapan dan "
-      "pemulihan plainteks.")
+      "pemulihan plainteks. Hasil simulasi serangan menegaskan hal ini: inti cipher tahan "
+      "terhadap brute force, tetapi metadata yang tidak diproteksi integritasnya menjadi "
+      "celah yang dapat dimanfaatkan.")
 
 
 # ---------------------------------------------------------------------------
@@ -1146,6 +1195,8 @@ def _lampiran():
         ("kode_web_style_css.png", "Lampiran 7 Kode sumber web/style.css"),
         ("kode_web_kripto_js.png", "Lampiran 8 Kode sumber web/kripto.js (port JavaScript)"),
         ("kode_web_app_js.png", "Lampiran 9 Kode sumber web/app.js"),
+        ("kode_serangan_py.png",
+         "Lampiran 10 Kode sumber serangan.py (simulasi serangan)"),
     ]
     for nama, ket in daftar:
         gambar(nama, ket, lebar=15.0)
