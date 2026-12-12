@@ -38,7 +38,7 @@ CHROME = next((p for p in [
 ] if os.path.exists(p)), None)
 
 BERKAS_KODE = [
-    "securetext.py", "jejak.py", "main.py", "uji.py", "server.py",
+    "securetext.py", "jejak.py", "main.py", "uji.py", "serangan.py", "server.py",
     "web/index.html", "web/style.css", "web/kripto.js", "web/app.js",
 ]
 
@@ -113,6 +113,24 @@ def tangkapan_uji() -> None:
 
 
 # ---------------------------------------------------------------------------
+# 1b. Terminal: keluaran serangan.py
+# ---------------------------------------------------------------------------
+
+def tangkapan_serangan() -> None:
+    print("[1b] Keluaran serangan.py (terminal)")
+    env = dict(os.environ, PYTHONIOENCODING="utf-8")
+    hasil = subprocess.run([sys.executable, "serangan.py"], cwd=AKAR, env=env,
+                           capture_output=True, text=True, timeout=60)
+    keluaran = (hasil.stdout or "") + (hasil.stderr or "")
+
+    halaman = gaya_dasar("Keluaran simulasi serangan (python serangan.py)")
+    halaman += f'<pre>{html.escape(keluaran)}</pre></body></html>'
+    file_html = SEMENTARA / "serangan.html"
+    tulis(file_html, halaman)
+    tangkap(file_html.as_uri(), KELUARAN / "serangan.png", "1000,900")
+
+
+# ---------------------------------------------------------------------------
 # 2. Listing kode sumber
 # ---------------------------------------------------------------------------
 
@@ -156,6 +174,7 @@ def tangkapan_web() -> None:
             print(f"  (peringatan: gagal menyemai pesan contoh: {e})")
         time.sleep(1.0)
         tangkap("http://127.0.0.1:8000/", KELUARAN / "web.png", "1500,1050")
+        tangkap("http://127.0.0.1:8000/?serangan=1", KELUARAN / "serangan_web.png", "1500,1050")
     finally:
         server.terminate()
         try:
@@ -174,6 +193,7 @@ def main() -> None:
     print(" TANGKAPAN LAYAR LAPORAN SECURETEXT")
     print("=" * 60)
     tangkapan_uji()
+    tangkapan_serangan()
     tangkapan_kode()
     tangkapan_web()
     print("=" * 60)
