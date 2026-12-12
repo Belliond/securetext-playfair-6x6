@@ -221,5 +221,35 @@ class TestLaporan(unittest.TestCase):
         self.assertGreater(os.path.getsize(buat_laporan.OUT), 20000)
 
 
+class TestSerangan(unittest.TestCase):
+    def test_kerangka_bocor(self):
+        import serangan
+        ct, meta = SecureText(KUNCI).enkripsi("Halo, Dunia!")
+        self.assertEqual(serangan.kerangka(ct, meta), "Xxxx, Xxxxx!")
+
+    def test_kerangka_tanpa_buang(self):
+        import serangan
+        ct, meta = SecureText(KUNCI).enkripsi("HELLO")
+        self.assertEqual(serangan.kerangka(ct, meta), "XXXXX")
+
+    def test_serangan_aktif(self):
+        import serangan
+        h = serangan.serangan_berhasil(KUNCI)
+        self.assertEqual(h["tamper_buang"], "Halo, Dunia?")
+        self.assertEqual(h["tamper_sisip"], "Halo, Dunia!X")
+        self.assertEqual(h["transfer_tamper"], "Transfer 5000")
+
+    def test_bruteforce_mustahil(self):
+        import serangan
+        import math
+        self.assertEqual(serangan.estimasi_bruteforce()["ruang"], math.factorial(36))
+        self.assertGreater(serangan.estimasi_bruteforce()["tahun"], 1e20)
+
+    def test_ciphertext_only_gagal(self):
+        import serangan
+        g = serangan.serangan_gagal(KUNCI)
+        self.assertNotEqual(g["hasil_salah"], "Halo, Dunia!")
+
+
 if __name__ == "__main__":
     unittest.main()
