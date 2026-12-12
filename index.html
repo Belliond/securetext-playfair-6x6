@@ -21,6 +21,7 @@
   <h1 class="judul-utama">Sistem Pengamanan Pesan Menggunakan
     <span>Modified Playfair Cipher 6&times;6</span></h1>
   <span class="badge">Tugas Besar Kriptografi &middot; ITERA</span>
+  <button id="buka-serangan" class="tombol-serangan" type="button">Simulasi Serangan</button>
   <span class="jendela-kontrol" aria-hidden="true">
     <span class="jendela-tombol">&#95;</span>
     <span class="jendela-tombol">&#9633;</span>
@@ -130,6 +131,43 @@
     </div>
   </div>
 </main>
+
+<div id="modal-serangan" class="modal" hidden>
+  <div class="modal-kotak" role="dialog" aria-modal="true" aria-labelledby="serangan-judul">
+    <div class="modal-kepala">
+      <h2 id="serangan-judul">Simulasi Serangan</h2>
+      <button id="tutup-serangan" class="modal-tutup" type="button" aria-label="Tutup">&times;</button>
+    </div>
+
+    <div class="tab-baris" role="tablist">
+      <button id="tab-berhasil" class="tab" type="button" role="tab">Serangan Berhasil</button>
+      <button id="tab-gagal" class="tab" type="button" role="tab">Serangan Gagal</button>
+    </div>
+
+    <section id="serangan-berhasil" class="serangan-panel">
+      <p class="serangan-info">Penyerang memegang cipherteks dan metadata. Kerangka
+        membocorkan pola pesan (huruf besar/kecil, tanda baca, spasi).</p>
+      <label class="serangan-label">Cipherteks</label>
+      <code id="serangan-ct" class="serangan-kode"></code>
+      <label class="serangan-label">Kerangka (pola) yang bocor</label>
+      <code id="serangan-kerangka" class="serangan-kode"></code>
+      <label class="serangan-label">Metadata (bisa diubah penyerang)</label>
+      <textarea id="serangan-meta" rows="8" spellcheck="false"></textarea>
+      <button id="terapkan-serangan" type="button">Terapkan Metadata</button>
+      <label class="serangan-label">Hasil dekripsi</label>
+      <code id="serangan-hasil" class="serangan-kode">&mdash;</code>
+    </section>
+
+    <section id="serangan-gagal" class="serangan-panel" hidden>
+      <p class="serangan-info">Brute force kunci ditampilkan sebagai estimasi: tidak ada
+        loop jutaan kali, hanya demo kunci salah.</p>
+      <button id="coba-bruteforce" type="button">Coba Brute Force</button>
+      <p id="bruteforce-hasil" class="serangan-info"></p>
+      <label class="serangan-label">Hasil dekripsi dengan kunci salah</label>
+      <code id="serangan-gagal-hasil" class="serangan-kode"></code>
+    </section>
+  </div>
+</div>
 
 <script src="kripto.js"></script>
 <script src="app.js"></script>

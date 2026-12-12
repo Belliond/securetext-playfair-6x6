@@ -359,9 +359,22 @@ const Kripto = (() => {
       metadata, hasil: plaintext, langkah };
   }
 
+  function kerangka(cipherteks, metadata) {
+    const buang = new Map((metadata.buang || []).map(([p, c]) => [p, c]));
+    const kecil = new Set(metadata.kecil || []);
+    const intiLen = cipherteks.length - (metadata.sisip || []).length;
+    const total = intiLen + buang.size;
+    let out = "", core = 0;
+    for (let i = 0; i < total; i++) {
+      if (buang.has(i)) out += buang.get(i);
+      else { out += kecil.has(core) ? "x" : "X"; core++; }
+    }
+    return out;
+  }
+
   return {
     SET, UKURAN, FILLER, SecureText: securetext,
-    normalisasi, buatMatriks, pulihkanFormat, buatJejak,
+    normalisasi, buatMatriks, pulihkanFormat, buatJejak, kerangka,
     metadataKosong: { v: 1, sisip: [], buang: [], kecil: [] },
   };
 })();
