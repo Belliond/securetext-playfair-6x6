@@ -40,5 +40,15 @@ samakan(j.matriks.join(""), "KRIPTOGAFBCDEHJLMNQSUVWXYZ0123456789", "jejak matri
 const j2 = K.buatJejak("dekripsi", "KRIPTOGRAFI", "SHNPFXJODS", meta);
 samakan(j2.hasil, "Halo, Dunia!", "jejak dekripsi hasil");
 
+const metaSpasi = { v: 1, sisip: [9, 11], buang: [[4, " "], [8, " "]], kecil: [0, 1, 2, 3, 4, 5, 6] };
+const usik = K.usikMetadata(metaSpasi);
+samakan(usik.posisi, 8, "usik posisi entri buang terakhir");
+samakan([usik.dari, usik.ke], [" ", "-"], "usik spasi jadi strip");
+samakan(usik.metadata.buang, [[4, " "], [8, "-"]], "usik hanya mengubah entri terakhir");
+samakan(metaSpasi.buang, [[4, " "], [8, " "]], "usik tidak mengubah masukan");
+samakan(K.usikMetadata({ v: 1, sisip: [], buang: [], kecil: [] }), null, "usik tanpa buang");
+samakan(K.usikMetadata({ v: 1, sisip: [], buang: [[11, "!"]], kecil: [] }).ke, "?", "usik tanda seru");
+samakan(K.usikMetadata({ v: 1, sisip: [], buang: [[4, ","]], kecil: [] }).ke, ".", "usik koma");
+
 console.log(gagal ? `\n${gagal} UJI GAGAL` : `\nSEMUA UJI JS LULUS (${j.langkah.length} langkah jejak)`);
 process.exit(gagal ? 1 : 0);
