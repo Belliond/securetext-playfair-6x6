@@ -486,6 +486,65 @@ async function bukaPesan(m) {
 }
 
 // ---------------------------------------------------------------------------
+// Modal "Simulasi Serangan"
+// ---------------------------------------------------------------------------
+
+let sasaranSerangan = null; // { cipherteks, metadata } pesan yang diserang
+
+async function bukaSerangan() {
+  const daftar = await api.pesan();
+  let cipherteks, metadata;
+  if (daftar.length) {
+    const m = daftar[daftar.length - 1];
+    cipherteks = m.cipherteks;
+    metadata = m.metadata;
+  } else {
+    [cipherteks, metadata] = Kripto.SecureText(el("kunci").value).enkripsi("Halo, Dunia!");
+  }
+  sasaranSerangan = { cipherteks, metadata };
+  el("serangan-ct").textContent = cipherteks;
+  el("serangan-meta").value = JSON.stringify(metadata, null, 2);
+  el("serangan-kerangka").textContent = Kripto.kerangka(cipherteks, metadata);
+  el("serangan-hasil").textContent = "\u2014";
+  el("modal-serangan").hidden = false;
+  pasangTab("berhasil");
+}
+
+function tutupSerangan() {
+  el("modal-serangan").hidden = true;
+}
+
+function pasangTab(nama) {
+  const berhasil = nama === "berhasil";
+  el("serangan-berhasil").hidden = !berhasil;
+  el("serangan-gagal").hidden = berhasil;
+  el("tab-berhasil").classList.toggle("aktif", berhasil);
+  el("tab-gagal").classList.toggle("aktif", !berhasil);
+}
+
+function terapkanSerangan() {
+  try {
+    const meta = JSON.parse(el("serangan-meta").value);
+    el("serangan-hasil").textContent =
+      Kripto.SecureText(el("kunci").value).dekripsi(sasaranSerangan.cipherteks, meta);
+  } catch (e) {
+    el("serangan-hasil").textContent = "GALAT: " + e.message;
+  }
+}
+
+// Brute force ditampilkan sebagai estimasi (tidak ada loop jutaan kali).
+function hitungSeranganGagal() {
+  let ruang = 1;
+  for (let i = 36; i > 1; i--) ruang *= i;
+  const tahun = ruang / 1e9 / (365.25 * 24 * 3600);
+  el("bruteforce-hasil").textContent =
+    `Ruang kunci 36! \u2248 ${ruang.toExponential(2)}; ` +
+    `pada 10^9 kunci/detik \u2248 ${tahun.toExponential(2)} tahun \u2192 GAGAL`;
+  el("serangan-gagal-hasil").textContent =
+    Kripto.SecureText("SALAH").dekripsi(sasaranSerangan.cipherteks, sasaranSerangan.metadata);
+}
+
+// ---------------------------------------------------------------------------
 // Inisialisasi
 // ---------------------------------------------------------------------------
 
@@ -526,6 +585,17 @@ el("kunci").addEventListener("input", () => {
   }, 400);
 });
 
+// Modal "Simulasi Serangan".
+el("buka-serangan").addEventListener("click", () => bukaSerangan());
+el("tutup-serangan").addEventListener("click", tutupSerangan);
+el("tab-berhasil").addEventListener("click", () => pasangTab("berhasil"));
+el("tab-gagal").addEventListener("click", () => pasangTab("gagal"));
+el("terapkan-serangan").addEventListener("click", terapkanSerangan);
+el("coba-bruteforce").addEventListener("click", hitungSeranganGagal);
+el("modal-serangan").addEventListener("click", (e) => {
+  if (e.target === el("modal-serangan")) tutupSerangan(); // klik latar menutup
+});
+
 (async () => {
   await api.deteksi();
   await muatMatriks();
@@ -533,4 +603,6 @@ el("kunci").addEventListener("input", () => {
   await muatPesan();
   // Polling hanya perlu saat memakai server (server bisa berubah dari luar).
   if (api.server) setInterval(muatPesan, 4000);
+  // Dipakai tangkapan layar: ?serangan=1 membuka modal otomatis.
+  if (new URLSearchParams(location.search).get("serangan")) await bukaSerangan();
 })();
