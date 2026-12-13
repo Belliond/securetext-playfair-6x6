@@ -743,13 +743,12 @@ def _bab_iii():
     tabel(
         ["Modul", "Tanggung jawab"],
         [
-            ["securetext.py", "Modul inti: konstanta, pembentukan matriks, normalisasi, "
-             "filler dinamis, dan kelas SecureText (enkripsi/dekripsi)."],
+            ["securetext.py", "Modul inti sekaligus program: konstanta, pembentukan "
+             "matriks, normalisasi, filler dinamis, kelas SecureText "
+             "(enkripsi/dekripsi), dan antarmuka baris perintah (CLI)."],
             ["jejak.py", "Merekam langkah demi langkah proses untuk animasi web. Tidak "
              "menghitung ulang; memanggil fungsi pada securetext.py dan memverifikasi "
              "hasilnya."],
-            ["main.py", "Antarmuka baris perintah (CLI): menu enkripsi, dekripsi, "
-             "tampilkan matriks, dan pengujian."],
             ["server.py", "Server web berbasis pustaka standar (http.server). Melayani "
              "berkas statis dan endpoint JSON /api/proses, /api/kirim, serta /api/baca "
              "untuk pertukaran pesan terenkripsi."],
@@ -1186,17 +1185,17 @@ def _lampiran():
     p("Lampiran memuat tangkapan layar kode sumber program secara bertahap. Setiap "
       "gambar diambil langsung dari berkas yang bersangkutan.")
     daftar = [
-        ("kode_securetext_py.png", "Lampiran 1 Kode sumber securetext.py (modul inti)"),
+        ("kode_securetext_py.png",
+         "Lampiran 1 Kode sumber securetext.py (modul inti dan CLI)"),
         ("kode_jejak_py.png", "Lampiran 2 Kode sumber jejak.py (perekam langkah)"),
-        ("kode_main_py.png", "Lampiran 3 Kode sumber main.py (antarmuka baris perintah)"),
-        ("kode_server_py.png", "Lampiran 4 Kode sumber server.py (server web)"),
-        ("kode_uji_py.png", "Lampiran 5 Kode sumber uji.py (kasus uji)"),
-        ("kode_web_index_html.png", "Lampiran 6 Kode sumber web/index.html"),
-        ("kode_web_style_css.png", "Lampiran 7 Kode sumber web/style.css"),
-        ("kode_web_kripto_js.png", "Lampiran 8 Kode sumber web/kripto.js (port JavaScript)"),
-        ("kode_web_app_js.png", "Lampiran 9 Kode sumber web/app.js"),
+        ("kode_server_py.png", "Lampiran 3 Kode sumber server.py (server web)"),
+        ("kode_uji_py.png", "Lampiran 4 Kode sumber uji.py (kasus uji)"),
+        ("kode_web_index_html.png", "Lampiran 5 Kode sumber web/index.html"),
+        ("kode_web_style_css.png", "Lampiran 6 Kode sumber web/style.css"),
+        ("kode_web_kripto_js.png", "Lampiran 7 Kode sumber web/kripto.js (port JavaScript)"),
+        ("kode_web_app_js.png", "Lampiran 8 Kode sumber web/app.js"),
         ("kode_serangan_py.png",
-         "Lampiran 10 Kode sumber serangan.py (simulasi serangan)"),
+         "Lampiran 9 Kode sumber serangan.py (simulasi serangan)"),
     ]
     for nama, ket in daftar:
         gambar(nama, ket, lebar=15.0)

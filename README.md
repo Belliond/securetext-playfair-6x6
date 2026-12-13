@@ -24,8 +24,7 @@ Cukup Python 3.9 atau lebih baru. Modul inti, CLI, dan web **tanpa pustaka
 pihak ketiga**. `python-docx` hanya dipakai untuk membuat laporan.
 
 ```bash
-python main.py            # program interaktif (menu CLI)
-python securetext.py      # sama: membuka menu interaktif
+python securetext.py      # program interaktif (menu enkripsi/dekripsi)
 python uji.py             # 10 kasus uji + keluaran ringkas
 python -m unittest -v tes # seluruh pengujian unit
 python server.py          # situs web -> http://127.0.0.1:8000
@@ -48,9 +47,9 @@ node dok/uji_kripto_js.mjs # uji port JavaScript terhadap vektor uji
 
 | Berkas | Isi |
 |---|---|
-| `securetext.py` | Modul inti: matriks 6×6, normalisasi, filler dinamis, metadata, kelas `SecureText` |
+| `securetext.py` | Modul inti sekaligus program: matriks 6×6, normalisasi, filler dinamis, metadata, kelas `SecureText`, dan menu CLI |
 | `jejak.py` | Merekam langkah demi langkah menjadi frame animasi (memanggil modul inti, bukan menghitung ulang) |
-| `main.py` | CLI: enkripsi/dekripsi teks dan berkas, tampilkan matriks, jalankan uji |
+
 | `server.py` | Server web berbasis `http.server`; JSON: `POST /api/proses` (animasi) dan API ruang chat `GET /api/pesan`, `POST /api/kirim`, `POST /api/baca` |
 | `web/` | Antarmuka: `index.html`, `style.css`, `app.js` |
 | `web/kripto.js` | Port JavaScript modul inti + jejak, dipakai mode mandiri (situs tanpa backend) |
