@@ -40,7 +40,7 @@ CHROME = next((p for p in [
 ] if os.path.exists(p)), None)
 
 BERKAS_KODE = [
-    "securetext.py", "jejak.py", "uji.py", "serangan.py", "server.py",
+    "securetext.py", "jejak.py", "main.py", "uji.py", "serangan.py", "server.py",
     "web/index.html", "web/style.css", "web/kripto.js", "web/app.js",
 ]
 

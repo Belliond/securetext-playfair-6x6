@@ -137,9 +137,9 @@ class TestUji(unittest.TestCase):
 
 class TestCLI(unittest.TestCase):
     def test_enkripsi_dekripsi_lewat_fungsi(self):
-        from securetext import dekripsi, enkripsi
-        ct, meta = enkripsi(KUNCI, "Halo, Dunia!")
-        self.assertEqual(dekripsi(KUNCI, ct, meta), "Halo, Dunia!")
+        import main
+        ct, meta = main.enkripsi(KUNCI, "Halo, Dunia!")
+        self.assertEqual(main.dekripsi(KUNCI, ct, meta), "Halo, Dunia!")
 
 
 class TestJejak(unittest.TestCase):
