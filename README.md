@@ -50,7 +50,7 @@ node dok/uji_kripto_js.mjs # uji port JavaScript terhadap vektor uji
 |---|---|
 | `securetext.py` | Modul inti: matriks 6×6, normalisasi, filler dinamis, metadata, kelas `SecureText` |
 | `jejak.py` | Merekam langkah demi langkah menjadi frame animasi (memanggil modul inti, bukan menghitung ulang) |
-| `main.py` | CLI: enkripsi/dekripsi teks dan berkas, tampilkan matriks, jalankan uji |
+| `main.py` | CLI: menu enkripsi dan dekripsi pesan |
 | `server.py` | Server web berbasis `http.server`; JSON: `POST /api/proses` (animasi) dan API ruang chat `GET /api/pesan`, `POST /api/kirim`, `POST /api/baca` |
 | `web/` | Antarmuka: `index.html`, `style.css`, `app.js` |
 | `web/kripto.js` | Port JavaScript modul inti + jejak, dipakai mode mandiri (situs tanpa backend) |

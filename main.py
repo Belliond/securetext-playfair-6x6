@@ -7,15 +7,11 @@
  Tugas Besar Mata Kuliah Kriptografi - Institut Teknologi Sumatera
 
  CARA MENJALANKAN
-   python main.py
+   python main.py        (atau: python securetext.py)
 
  Menu:
    1. Enkripsi pesan
    2. Dekripsi pesan
-   3. Tampilkan matriks kunci 6 x 6
-   4. Enkripsi berkas teks (+ metadata)
-   5. Dekripsi berkas teks (membaca .meta.json)
-   6. Jalankan pengujian (memanggil uji.py)
    0. Keluar
 =============================================================================
 """
@@ -24,7 +20,6 @@ from __future__ import annotations
 
 import json
 import sys
-from pathlib import Path
 
 from securetext import (SecureText, metadata_dari_teks, metadata_ke_teks,
                         normalisasi, siapkan_pasangan, tampilkan_matriks)
@@ -145,133 +140,12 @@ def menu_dekripsi() -> None:
 
 
 # =============================================================================
-# MENU 3: TAMPILKAN MATRIKS
-# =============================================================================
-
-def menu_matriks() -> None:
-    garis()
-    print(" MATRIKS KUNCI 6 x 6")
-    garis()
-
-    kunci = baca(f" Kunci (Enter = '{KUNCI_BAWAAN}') : ").strip() or KUNCI_BAWAAN
-    try:
-        st = SecureText(kunci)
-    except ValueError as err:
-        print(f"\n  ! gagal: {err}")
-        return
-
-    print(f"\n Kunci : {kunci}")
-    print(" Proses: ambil karakter unik kunci, lalu sambung sisa A-Z dan 0-9")
-    print(f" Hasil : {''.join(st.grid)}")
-    print()
-    print(tampilkan_matriks(st.grid))
-
-
-# =============================================================================
-# MENU 4 & 5: ENKRIPSI / DEKRIPSI BERKAS TEKS
-# =============================================================================
-
-def menu_file(mode: str) -> None:
-    """mode: 'enkripsi' atau 'dekripsi'."""
-    garis()
-    print(f" {mode.upper()} BERKAS TEKS")
-    garis()
-
-    jalur_masuk = baca(" Nama berkas masukan : ").strip().strip('"')
-    if not Path(jalur_masuk).is_file():
-        print(f"\n  ! berkas tidak ditemukan: {jalur_masuk}")
-        return
-
-    kunci = baca(f" Kunci (Enter = '{KUNCI_BAWAAN}') : ").strip() or KUNCI_BAWAAN
-
-    try:
-        isi = Path(jalur_masuk).read_text(encoding="utf-8", errors="replace")
-    except OSError as err:
-        print(f"\n  ! gagal membaca berkas: {err}")
-        return
-
-    if mode == "enkripsi":
-        jalur_keluar = baca(" Nama berkas keluaran : ").strip().strip('"')
-        if not jalur_keluar:
-            print("\n  ! nama berkas keluaran tidak boleh kosong")
-            return
-        try:
-            ct, meta = enkripsi(kunci, isi)
-        except ValueError as err:
-            print(f"\n  ! proses gagal: {err}")
-            return
-        try:
-            Path(jalur_keluar).write_text(ct, encoding="utf-8")
-            Path(jalur_keluar + ".meta.json").write_text(
-                metadata_ke_teks(meta), encoding="utf-8")
-        except OSError as err:
-            print(f"\n  ! gagal menulis berkas: {err}")
-            return
-        print()
-        garis("-")
-        print(f" Berkas masukan  : {jalur_masuk}")
-        print(f" Berkas keluaran : {jalur_keluar}")
-        print(f" Metadata        : {jalur_keluar}.meta.json")
-        print(f" Ukuran keluar   : {len(ct)} karakter")
-        print(" Selesai.")
-        return
-
-    # mode dekripsi: metadata dibaca dari berkas pendamping
-    jalur_meta = jalur_masuk + ".meta.json"
-    if not Path(jalur_meta).is_file():
-        print(f"\n  ! berkas metadata tidak ditemukan: {jalur_meta}")
-        return
-
-    jalur_keluar = baca(" Nama berkas keluaran : ").strip().strip('"')
-    if not jalur_keluar:
-        print("\n  ! nama berkas keluaran tidak boleh kosong")
-        return
-
-    try:
-        metadata = metadata_dari_teks(
-            Path(jalur_meta).read_text(encoding="utf-8"))
-        hasil = dekripsi(kunci, isi, metadata)
-    except (ValueError, json.JSONDecodeError) as err:
-        print(f"\n  ! proses gagal: {err}")
-        return
-
-    try:
-        Path(jalur_keluar).write_text(hasil, encoding="utf-8")
-    except OSError as err:
-        print(f"\n  ! gagal menulis berkas: {err}")
-        return
-
-    print()
-    garis("-")
-    print(f" Berkas masukan  : {jalur_masuk}")
-    print(f" Berkas keluaran : {jalur_keluar}")
-    print(f" Ukuran keluar   : {len(hasil)} karakter")
-    print(" Selesai.")
-
-
-# =============================================================================
-# MENU 6: PENGUJIAN
-# =============================================================================
-
-def menu_uji() -> None:
-    garis()
-    print(" MENJALANKAN PENGUJIAN")
-    garis()
-    import uji
-    uji.main()
-
-
-# =============================================================================
 # PROGRAM UTAMA
 # =============================================================================
 
 MENU = """
  1. Enkripsi pesan
  2. Dekripsi pesan
- 3. Tampilkan matriks kunci
- 4. Enkripsi berkas teks
- 5. Dekripsi berkas teks
- 6. Jalankan pengujian
  0. Keluar
 """
 
@@ -296,14 +170,6 @@ def main() -> None:
             menu_enkripsi()
         elif pilihan == "2":
             menu_dekripsi()
-        elif pilihan == "3":
-            menu_matriks()
-        elif pilihan == "4":
-            menu_file("enkripsi")
-        elif pilihan == "5":
-            menu_file("dekripsi")
-        elif pilihan == "6":
-            menu_uji()
         elif pilihan == "0":
             print("\n Selesai.")
             return

@@ -748,8 +748,8 @@ def _bab_iii():
             ["jejak.py", "Merekam langkah demi langkah proses untuk animasi web. Tidak "
              "menghitung ulang; memanggil fungsi pada securetext.py dan memverifikasi "
              "hasilnya."],
-            ["main.py", "Antarmuka baris perintah (CLI): menu enkripsi, dekripsi, "
-             "tampilkan matriks, dan pengujian."],
+            ["main.py", "Antarmuka baris perintah (CLI): menu enkripsi dan "
+             "dekripsi pesan."],
             ["server.py", "Server web berbasis pustaka standar (http.server). Melayani "
              "berkas statis dan endpoint JSON /api/proses, /api/kirim, serta /api/baca "
              "untuk pertukaran pesan terenkripsi."],
