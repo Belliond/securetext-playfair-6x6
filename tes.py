@@ -211,11 +211,18 @@ class TestChat(unittest.TestCase):
             server.simpan_pesan("Dekripsi", "ABC", KUNCI, "dekripsi")
 
 
+try:                     # generator laporan tidak selalu ikut didistribusikan
+    import buat_laporan
+    ADA_LAPORAN = True
+except ImportError:
+    ADA_LAPORAN = False
+
+
 class TestLaporan(unittest.TestCase):
+    @unittest.skipUnless(ADA_LAPORAN, "buat_laporan.py tidak disertakan")
     def test_dokumen_dibuat(self):
         import os
 
-        import buat_laporan
         buat_laporan.buat()
         self.assertTrue(os.path.exists(buat_laporan.OUT))
         self.assertGreater(os.path.getsize(buat_laporan.OUT), 20000)
