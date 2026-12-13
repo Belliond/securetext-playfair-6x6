@@ -337,17 +337,12 @@ def metadata_dari_teks(s: str) -> dict:
 
 
 # =============================================================================
-# UJI CEPAT (python securetext.py)
+# TITIK MASUK
+#   python securetext.py        -> program interaktif (menu, sama dengan main.py)
+#   python securetext.py demo   -> uji cepat modul inti
 # =============================================================================
 
-if __name__ == "__main__":
-    import sys
-
-    try:
-        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    except Exception:
-        pass
-
+def demo() -> None:
     KUNCI = "KRIPTOGRAFI"
     st = SecureText(KUNCI)
 
@@ -365,3 +360,18 @@ if __name__ == "__main__":
         print(f" Metadata  : {metadata_ke_teks(meta)}")
         print(f" Dekripsi  : {balik!r}")
         print(f" Round-trip: {'OK' if balik == pesan else 'GAGAL'}")
+
+
+if __name__ == "__main__":
+    import sys
+
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
+    if "demo" in sys.argv[1:]:
+        demo()
+    else:
+        from main import main
+        main()

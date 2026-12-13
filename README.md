@@ -25,10 +25,11 @@ pihak ketiga**. `python-docx` hanya dipakai untuk membuat laporan.
 
 ```bash
 python main.py            # program interaktif (menu CLI)
+python securetext.py      # sama: membuka menu interaktif
 python uji.py             # 10 kasus uji + keluaran ringkas
 python -m unittest -v tes # seluruh pengujian unit
 python server.py          # situs web -> http://127.0.0.1:8000
-python securetext.py      # uji cepat modul inti
+python securetext.py demo # uji cepat modul inti
 python serangan.py        # simulasi serangan (mode berhasil & gagal)
 python buat_laporan.py    # bangun laporan DOCX
 python dok/tangkapan.py   # buat ulang tangkapan layar laporan (butuh Chrome)
