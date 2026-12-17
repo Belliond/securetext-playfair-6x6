@@ -15,6 +15,7 @@ body.presentasi{height:100vh;overflow:hidden}
   position:absolute;inset:0;
   display:none;
   overflow:auto;
+  overflow-x:hidden;
   padding:clamp(16px,4vh,54px) clamp(16px,5vw,76px) 92px;
 }
 .slide.aktif{display:block}
@@ -134,9 +135,10 @@ body.presentasi{height:100vh;overflow:hidden}
 .deko .d5{left:2.6%;top:45%;font-size:26px;color:var(--oranye);-webkit-text-stroke:2px var(--tinta)}
 .deko .d6{right:3%;top:47%;width:28px;height:28px;background:var(--kuning);border:4px solid var(--tinta);transform:rotate(45deg)}
 
-/* blok sudut berwarna (bervariasi tiap slide) */
+/* blok sudut berwarna (bervariasi tiap slide) — sebagian besar di luar layar
+   supaya tidak pernah menimpa teks judul */
 .slide::before{
-  content:"";position:absolute;left:-26px;top:-26px;width:108px;height:108px;
+  content:"";position:absolute;left:-112px;top:-112px;width:150px;height:150px;
   background:var(--kuning);border:6px solid var(--tinta);transform:rotate(18deg);
   pointer-events:none;z-index:0;
 }
@@ -150,10 +152,10 @@ body.presentasi{height:100vh;overflow:hidden}
 /* glif raksasa samar di sudut kanan bawah (bervariasi tiap slide) */
 .slide::after{
   content:attr(data-hias);
-  position:absolute;right:16px;bottom:66px;
-  font-family:var(--sans);font-size:clamp(96px,13vw,190px);line-height:1;
-  color:transparent;-webkit-text-stroke:5px var(--tinta);
-  opacity:.12;pointer-events:none;z-index:0;
+  position:absolute;right:10px;bottom:96px;
+  font-family:var(--sans);font-size:clamp(72px,9vw,150px);line-height:1;
+  color:transparent;-webkit-text-stroke:4px var(--tinta);
+  opacity:.10;pointer-events:none;z-index:0;
 }
 
 /* ===================================================================
@@ -201,11 +203,33 @@ body.presentasi{height:100vh;overflow:hidden}
 /* ---------- Responsif ---------- */
 @media (max-width:960px){
   .dua,.tiga{grid-template-columns:1fr}
-  .slide{padding-bottom:100px}
+  .slide{padding-bottom:104px}
   .isi{min-height:0}
   .matriks{width:min(100%,360px)}
 }
-@media (max-width:700px){.deko{display:none}}
+@media (max-width:768px){
+  /* layar sempit: matikan hiasan tepi & glif agar tidak menimpa teks,
+     ganti dengan strip tipis di atas yang tetap berwarna berbeda per slide */
+  .deko,.merek-slide,.slide::after{display:none}
+  .slide{padding:18px 12px 110px}
+  .slide::before{
+    display:block;left:0;top:0;right:0;bottom:auto;
+    width:auto;height:10px;border:0;border-bottom:3px solid var(--tinta);
+    transform:none;background:var(--kuning);
+  }
+  .judul-besar{font-size:clamp(30px,12vw,64px);letter-spacing:0}
+  .judul-besar .sorot{padding:0 6px;border-width:3px;box-shadow:var(--bayang-kecil)}
+  .judul-slide{font-size:clamp(19px,6.2vw,28px)}
+  .eyebrow{font-size:10.5px;letter-spacing:1px}
+  .sub{font-size:14px}
+  .kartu{padding:12px}
+  .matriks{width:min(100%,300px)}
+  .hud{gap:6px;padding:8px}
+  .hud .petunjuk{display:none}
+  .hud button{padding:6px 8px;font-size:11px}
+  .hud .hitungan{font-size:11px}
+  .tombol-cta{width:100%;justify-content:center;font-size:16px;padding:12px 18px}
+}
 @media (prefers-reduced-motion:reduce){
   .progres{transition:none}
   .tombol-cta{transition:none}
