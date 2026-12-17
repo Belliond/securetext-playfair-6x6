@@ -24,7 +24,7 @@ body.presentasi{height:100vh;overflow:hidden}
   display:flex;flex-direction:column;justify-content:center;
   gap:clamp(12px,2.2vh,26px);
 }
-.slide-demo .isi{justify-content:flex-start;min-height:0}
+.isi.tengah{align-items:center;text-align:center}
 
 .eyebrow{
   margin:0;font-size:clamp(10px,1vw,13px);font-weight:900;
@@ -118,19 +118,19 @@ body.presentasi{height:100vh;overflow:hidden}
 .mock-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;border:2px solid var(--tinta);background:var(--tinta)}
 .mock-grid i{display:block;aspect-ratio:1/1;background:#fff}
 
-/* ---------- Demo ---------- */
-.demo-kepala{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.bingkai-demo{border:4px solid var(--tinta);box-shadow:var(--bayang);background:#fff;height:min(68vh,720px);min-height:340px}
-.bingkai-demo iframe{display:block;width:100%;height:100%;border:0}
-.tombol-tautan{
-  display:inline-flex;align-items:center;gap:8px;text-decoration:none;
-  font-family:var(--sans);font-weight:900;text-transform:uppercase;letter-spacing:.5px;
-  background:var(--kuning);color:var(--tinta);padding:9px 16px;
-  border:3px solid var(--tinta);box-shadow:var(--bayang-kecil);
+/* ---------- Tombol ajakan (slide penutup) ---------- */
+.tombol-cta{
+  display:inline-flex;align-items:center;gap:12px;
+  font-family:var(--sans);font-weight:900;text-transform:uppercase;
+  font-size:clamp(18px,2.6vw,30px);letter-spacing:1px;
+  background:var(--kuning);color:var(--tinta);
+  padding:clamp(14px,2vh,22px) clamp(28px,4vw,54px);
+  border:4px solid var(--tinta);box-shadow:var(--bayang);
+  text-decoration:none;
   transition:transform .08s,box-shadow .08s;
 }
-.tombol-tautan:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--tinta)}
-.tombol-tautan:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--tinta)}
+.tombol-cta:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--tinta)}
+.tombol-cta:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--tinta)}
 
 /* ---------- Kendali slide ---------- */
 .progres{position:fixed;left:0;top:0;height:6px;width:0;background:var(--biru);z-index:9;transition:width .18s ease}
@@ -154,7 +154,7 @@ body.presentasi{height:100vh;overflow:hidden}
 }
 @media (prefers-reduced-motion:reduce){
   .progres{transition:none}
-  .tombol-tautan{transition:none}
+  .tombol-cta{transition:none}
 }
 </style>
 </head>
@@ -184,6 +184,35 @@ body.presentasi{height:100vh;overflow:hidden}
   <!-- 2 -->
   <section class="slide" id="s2">
     <div class="isi">
+      <p class="eyebrow">Latar belakang &amp; tujuan</p>
+      <h2 class="judul-slide">Playfair 1854, dikembangkan menjadi SecureText</h2>
+      <div class="dua">
+        <div class="kartu">
+          <h3>Latar belakang</h3>
+          <ul class="daftar">
+            <li>Pertukaran data digital menuntut <b>kerahasiaan</b>; solusinya kriptografi.</li>
+            <li><b>Playfair</b> (Wheatstone, 1854) adalah cipher klasik yang mengenkripsi <b>pasangan huruf</b> (bigram), sehingga analisis frekuensi huruf tunggal tidak bekerja.</li>
+            <li>Namun bujursangkarnya <b>5&times;5</b> hanya memuat 25 huruf &mdash; <b>tanpa angka</b>.</li>
+            <li>Filler selalu <b>X</b> dan pembuangannya heuristik; <b>format asli hilang</b>.</li>
+          </ul>
+        </div>
+        <div class="kartu kuning">
+          <h3>Tujuan</h3>
+          <ol class="daftar">
+            <li>Merancang Modified Playfair <b>6&times;6 alfanumerik</b> (A&ndash;Z, 0&ndash;9) dengan filler dinamis.</li>
+            <li>Membangun <b>metadata</b> agar plainteks &amp; formatnya pulih persis.</li>
+            <li>Membuat antarmuka <b>CLI</b> dan <b>web</b> yang menampilkan langkah demi langkah.</li>
+            <li><b>Menguji</b> kebenaran dan kinerja lewat sejumlah kasus uji.</li>
+          </ol>
+        </div>
+      </div>
+      <p class="pita-baris">Cipher klasik simetris &mdash; hanya untuk pembelajaran, bukan mengamankan data nyata.</p>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide" id="s3">
+    <div class="isi">
       <p class="eyebrow">Masalah</p>
       <h2 class="judul-slide">Playfair 5&times;5 menyisakan tiga masalah</h2>
       <div class="tiga">
@@ -207,8 +236,8 @@ body.presentasi{height:100vh;overflow:hidden}
     </div>
   </section>
 
-  <!-- 3 -->
-  <section class="slide" id="s3">
+  <!-- 4 -->
+  <section class="slide" id="s4">
     <div class="isi">
       <p class="eyebrow">Solusi</p>
       <h2 class="judul-slide">Satu matriks lebih besar, dua pencatat yang teliti</h2>
@@ -233,8 +262,8 @@ body.presentasi{height:100vh;overflow:hidden}
     </div>
   </section>
 
-  <!-- 4 -->
-  <section class="slide" id="s4">
+  <!-- 5 -->
+  <section class="slide" id="s5">
     <div class="isi">
       <p class="eyebrow">Matriks &amp; aturan</p>
       <h2 class="judul-slide">Kunci KRIPTOGRAFI mengisi 36 sel</h2>
@@ -263,8 +292,8 @@ body.presentasi{height:100vh;overflow:hidden}
     </div>
   </section>
 
-  <!-- 5 -->
-  <section class="slide" id="s5">
+  <!-- 6 -->
+  <section class="slide" id="s6">
     <div class="isi">
       <p class="eyebrow">Cara kerja</p>
       <h2 class="judul-slide">Dari kalimat ke cipherteks, lalu kembali persis</h2>
@@ -292,8 +321,37 @@ Dekripsi  : Halo, Dunia!   <span class="ok">&#10003; persis</span></pre>
     </div>
   </section>
 
-  <!-- 6 -->
-  <section class="slide" id="s6">
+  <!-- 7 -->
+  <section class="slide" id="s7">
+    <div class="isi">
+      <p class="eyebrow">Metadata</p>
+      <h2 class="judul-slide">Empat kunci yang membuat dekripsi deterministik</h2>
+      <div class="dua">
+        <div class="kartu gelap">
+          <pre class="mono">{
+  "v"     : 1,
+  "sisip" : [9],
+  "buang" : [[4, ","], [5, " "], [11, "!"]],
+  "kecil" : [1, 2, 3, 5, 6, 7, 8]
+}</pre>
+          <p class="catatan">Format JSON &mdash; langsung dipetakan ke dict/list Python.</p>
+        </div>
+        <div class="kartu">
+          <h3>Arti tiap kunci</h3>
+          <ul class="daftar">
+            <li><code>v</code> &mdash; versi format (selalu 1).</li>
+            <li><code>sisip</code> &mdash; indeks filler buatan di teks berpasangan.</li>
+            <li><code>buang</code> &mdash; pasangan <code>[posisi_asli, karakter]</code> yang dibuang.</li>
+            <li><code>kecil</code> &mdash; indeks di teks inti yang aslinya berhuruf kecil.</li>
+          </ul>
+          <p class="pita-baris">Pemulihan: buang filler tercatat &rarr; kembalikan karakter buang &rarr; kecilkan huruf tercatat.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section class="slide" id="s8">
     <div class="isi">
       <p class="eyebrow">Program</p>
       <h2 class="judul-slide">Empat berkas, satu sumber kebenaran</h2>
@@ -321,8 +379,8 @@ $ python securetext.py demo
     </div>
   </section>
 
-  <!-- 7 -->
-  <section class="slide" id="s7">
+  <!-- 9 -->
+  <section class="slide" id="s9">
     <div class="isi">
       <p class="eyebrow">Antarmuka web</p>
       <h2 class="judul-slide">Dua HP, satu matriks di tengah</h2>
@@ -358,74 +416,54 @@ $ python securetext.py demo
     </div>
   </section>
 
-  <!-- 8 -->
-  <section class="slide" id="s8">
+  <!-- 10 -->
+  <section class="slide" id="s10">
     <div class="isi">
       <p class="eyebrow">Pengujian</p>
-      <h2 class="judul-slide">Hasil uji &amp; simulasi serangan</h2>
+      <h2 class="judul-slide">Kebenaran round-trip teruji</h2>
+      <div class="tiga">
+        <div class="kartu hijau"><h3>10 / 10</h3><p>Kasus uji fungsional lulus, mencakup angka, huruf kecil, spasi, dan tanda baca.</p></div>
+        <div class="kartu kuning"><h3>38</h3><p>Unit test <code>OK</code> (1 dilewati karena berkas laporan tidak disertakan).</p></div>
+        <div class="kartu cyan"><h3>200</h3><p>Kunci acak diuji; matriks selalu berisi 36 karakter unik.</p></div>
+      </div>
+      <p class="pita-baris">Untuk setiap plainteks sah: dekripsi(enkripsi(plainteks)) = plainteks, format persis.</p>
+    </div>
+  </section>
+
+  <!-- 11 -->
+  <section class="slide" id="s11">
+    <div class="isi">
+      <p class="eyebrow">Simulasi serangan</p>
+      <h2 class="judul-slide">Inti cipher kuat, metadata jadi celah</h2>
       <div class="dua">
-        <div class="kartu hijau">
-          <h3>Lulus</h3>
-          <ul class="daftar besar">
-            <li><b>10 / 10</b> kasus uji fungsional</li>
-            <li><b>38</b> unit test OK (1 dilewati)</li>
-            <li><b>200</b> kunci acak &mdash; matriks tetap 36 unik</li>
-          </ul>
-        </div>
         <div class="kartu merah">
-          <h3>Serangan</h3>
-          <p><b>Berhasil lewat metadata:</b> kerangka <code>Xxxx, Xxxxx!</code>, ubahan
-            <code>Halo, Dunia?</code> dan <code>Transfer 5000</code>.</p>
-          <p><b>Gagal lewat brute force:</b> 36! &asymp; 3,72&times;10<sup>41</sup> kunci; pada
-            10<sup>9</sup> kunci/detik butuh &asymp; 1,18&times;10<sup>25</sup> tahun.</p>
+          <h3>Berhasil lewat metadata</h3>
+          <p>Metadata tidak dilindungi integritas. Penyerang yang menyadap cipherteks + metadata
+            dapat membaca polanya: kerangka <code>Xxxx, Xxxxx!</code> membocorkan huruf besar/kecil,
+            spasi, dan tanda baca.</p>
+          <p>Mengubah metadata tanpa menyentuh cipherteks membuat hasil dekripsi berubah &mdash;
+            mis. <code>Halo, Dunia?</code> dan <code>Transfer 5000</code>.</p>
+        </div>
+        <div class="kartu hijau">
+          <h3>Gagal lewat brute force</h3>
+          <p>Ruang kunci dari 36 karakter: <b>36! &asymp; 3,72&times;10<sup>41</sup></b> kemungkinan.</p>
+          <p>Pada kecepatan 10<sup>9</sup> kunci/detik, pencarian menyeluruh butuh
+            <b>&asymp; 1,18&times;10<sup>25</sup> tahun</b> &mdash; tidak sepadan.</p>
         </div>
       </div>
-      <p class="catatan">Inti cipher tahan brute force; metadata yang tidak diproteksi integritasnya menjadi celah.</p>
+      <p class="catatan">Rekomendasi: tambahkan hash atau MAC pada metadata agar integritasnya terjaga.</p>
     </div>
   </section>
 
-  <!-- 9 -->
-  <section class="slide" id="s9">
-    <div class="isi">
-      <p class="eyebrow">Penutup</p>
-      <h2 class="judul-slide">Kesimpulan &amp; saran</h2>
-      <div class="dua">
-        <div>
-          <p class="label">Kesimpulan</p>
-          <ol class="daftar">
-            <li>Matriks 6&times;6 memproses huruf dan angka tanpa penyatuan.</li>
-            <li>Filler dinamis menyamarkan pola pasangan kembar.</li>
-            <li>Metadata memulihkan plainteks dan formatnya secara persis.</li>
-            <li>CLI, web, dan pengujian konsisten karena satu modul inti.</li>
-          </ol>
-        </div>
-        <div class="kartu kuning">
-          <p class="label">Saran</p>
-          <ul class="daftar">
-            <li>Proteksi integritas metadata (hash atau MAC).</li>
-            <li>Ukur keacakan dengan chi-square dan Index of Coincidence.</li>
-            <li>Coba matriks 8&times;8 dengan simbol.</li>
-            <li>Tambahkan dukungan berkas biner.</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 10 -->
-  <section class="slide slide-demo" id="s10">
-    <div class="isi">
-      <div class="demo-kepala">
-        <div>
-          <p class="eyebrow">Demo</p>
-          <h2 class="judul-slide kecil">Coba langsung</h2>
-        </div>
-        <a class="tombol-tautan" href="index.html" target="_blank" rel="noopener">Buka tab baru &nearr;</a>
-      </div>
-      <div class="bingkai-demo">
-        <iframe id="demo" title="Aplikasi SecureText" src="about:blank" data-src="index.html"></iframe>
-      </div>
-      <p class="catatan">Tanpa server pun aplikasi tetap berjalan (mode mandiri): enkripsi dan seluruh animasi dihitung di peramban.</p>
+  <!-- 12 -->
+  <section class="slide" id="s12">
+    <div class="isi tengah">
+      <p class="eyebrow">Sekian &amp; terima kasih</p>
+      <h2 class="judul-besar"><span class="sorot">TERIMA KASIH</span></h2>
+      <p class="sub">SecureText &mdash; Modified Playfair Cipher 6&times;6 alfanumerik.
+        Silakan mencoba langsung aplikasinya.</p>
+      <a class="tombol-cta" href="index.html" target="_blank" rel="noopener">Coba Sekarang &nearr;</a>
+      <p class="catatan">Mochamad Rasya Khairiza &middot; Timothy Montoya Wilfried M. S. &middot; Rizki Merdiyansah &middot; Krisna Dwi Cristian &middot; Arya Dimar Fath</p>
     </div>
   </section>
 
@@ -433,7 +471,7 @@ $ python securetext.py demo
 
 <nav class="hud" aria-label="Kendali presentasi">
   <button type="button" id="mundur" aria-label="Slide sebelumnya">&larr; Sebelumnya</button>
-  <span class="hitungan" id="hitung" aria-live="polite">1 / 10</span>
+  <span class="hitungan" id="hitung" aria-live="polite">1 / 12</span>
   <span class="petunjuk">&larr; &rarr; atau spasi &middot; F layar penuh</span>
   <button type="button" id="maju" aria-label="Slide berikutnya">Berikutnya &rarr;</button>
 </nav>
@@ -444,14 +482,7 @@ $ python securetext.py demo
   var total = slides.length;
   var hitung = document.getElementById('hitung');
   var progres = document.getElementById('progres');
-  var demo = document.getElementById('demo');
   var kini = 0;
-
-  function siapkanDemo() {
-    if (demo && demo.getAttribute('src') === 'about:blank') {
-      demo.src = demo.getAttribute('data-src');
-    }
-  }
 
   function tampil(n, catat) {
     kini = Math.max(0, Math.min(total - 1, n));
@@ -462,7 +493,6 @@ $ python securetext.py demo
     });
     hitung.textContent = (kini + 1) + ' / ' + total;
     progres.style.width = ((kini + 1) / total * 100) + '%';
-    if (kini === total - 1) siapkanDemo();
     if (catat !== false) {
       try { history.replaceState(null, '', '#' + (kini + 1)); } catch (e) {}
     }
