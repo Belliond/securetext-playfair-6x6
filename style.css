@@ -114,7 +114,7 @@ input[type=text],textarea{
 input[type=text]::placeholder,textarea::placeholder{color:#8a8574}
 input[type=text]:focus,textarea:focus{outline:none;box-shadow:var(--bayang)}
 
-button{
+button,.tombol{
   display:inline-flex;
   align-items:center;
   justify-content:center;
@@ -132,8 +132,10 @@ button{
   box-shadow:var(--bayang-kecil);
   transition:transform .08s,box-shadow .08s,background .12s;
 }
-button:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--tinta)}
-button:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--tinta)}
+a.tombol{text-decoration:none}
+.tombol-presentasi{background:var(--cyan)}
+button:hover,.tombol:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--tinta)}
+button:active,.tombol:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--tinta)}
 button:disabled{opacity:.45;cursor:not-allowed;box-shadow:var(--bayang-kecil);transform:none}
 
 .galat{
