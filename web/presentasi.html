@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presentasi &middot; SecureText</title>
+<link rel="stylesheet" href="style.css">
+<style>
+/* ---------- Dasar dek presentasi (memakai token tema style.css) ---------- */
+body.presentasi{height:100vh;overflow:hidden}
+
+.dek{position:fixed;inset:0}
+
+.slide{
+  position:absolute;inset:0;
+  display:none;
+  overflow:auto;
+  padding:clamp(16px,4vh,54px) clamp(16px,5vw,76px) 92px;
+}
+.slide.aktif{display:block}
+
+.isi{
+  max-width:1180px;margin:0 auto;min-height:calc(100vh - 150px);
+  display:flex;flex-direction:column;justify-content:center;
+  gap:clamp(12px,2.2vh,26px);
+}
+.slide-demo .isi{justify-content:flex-start;min-height:0}
+
+.eyebrow{
+  margin:0;font-size:clamp(10px,1vw,13px);font-weight:900;
+  letter-spacing:1.4px;text-transform:uppercase;color:var(--tinta);opacity:.72;
+}
+.judul-slide{
+  margin:0;font-size:clamp(24px,3.7vw,46px);line-height:1.04;
+  text-transform:uppercase;letter-spacing:.2px;
+}
+.judul-slide.kecil{font-size:clamp(20px,2.6vw,32px)}
+.judul-besar{margin:0;font-size:clamp(52px,11vw,150px);line-height:.92;letter-spacing:-1px}
+.judul-besar .sorot{background:var(--kuning);border:4px solid var(--tinta);box-shadow:var(--bayang);padding:0 10px;display:inline-block}
+.sub{margin:0;max-width:56ch;font-size:clamp(14px,1.7vw,22px);line-height:1.4}
+.catatan{margin:0;font-family:var(--mono);font-weight:700;font-size:clamp(11px,1.15vw,14px);opacity:.8}
+
+/* ---------- Kartu & kolom ---------- */
+.kartu{
+  background:var(--kartu);border:4px solid var(--tinta);
+  box-shadow:var(--bayang);padding:clamp(12px,1.6vw,20px);
+  display:flex;flex-direction:column;gap:8px;min-width:0;
+}
+.kartu h3{margin:0;font-size:clamp(15px,1.7vw,22px);text-transform:uppercase;line-height:1.15}
+.kartu p{margin:0;font-size:clamp(12px,1.25vw,16px);line-height:1.45;font-weight:700}
+.kartu.kuning{background:var(--kuning)}
+.kartu.hijau{background:var(--hijau)}
+.kartu.merah{background:#ffd6d6}
+.kartu.cyan{background:var(--cyan)}
+.kartu.gelap{background:var(--tinta);color:#f6f1e2;box-shadow:6px 6px 0 var(--biru)}
+.kartu.gelap .label,.kartu.gelap .catatan{color:#cbd5e1}
+.kartu.gelap code{color:#ffe14d}
+
+.dua{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2vw,26px);min-width:0}
+.tiga{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,1.6vw,22px);min-width:0}
+.dua-rapat{display:grid;gap:clamp(8px,1.1vw,14px)}
+
+.nomor{
+  font-family:var(--mono);font-size:clamp(20px,2.4vw,34px);line-height:1;
+  background:var(--tinta);color:var(--kuning);
+  align-self:flex-start;padding:2px 8px;
+}
+
+.label{margin:0;font-size:clamp(10px,1vw,13px);font-weight:900;letter-spacing:1.2px;text-transform:uppercase}
+
+.pita-baris{
+  margin:0;background:var(--cyan);border:3px solid var(--tinta);
+  box-shadow:var(--bayang-kecil);padding:8px 12px;
+  font-size:clamp(12px,1.35vw,17px);text-transform:uppercase;letter-spacing:.4px;
+}
+
+.daftar{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px;font-size:clamp(12px,1.35vw,17px);line-height:1.4;font-weight:700}
+.daftar.besar{font-size:clamp(13px,1.6vw,20px);gap:12px}
+.daftar li::marker{color:var(--biru)}
+
+/* ---------- Tim ---------- */
+.tim{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:6px}
+.tim .kartu{padding:10px 12px;box-shadow:var(--bayang-kecil)}
+.tim b{font-size:clamp(12px,1.15vw,15px);line-height:1.25}
+.tim span{font-family:var(--mono);font-size:clamp(11px,1.05vw,13px);opacity:.75}
+
+/* ---------- Matriks ---------- */
+.matriks{display:grid;grid-template-columns:repeat(6,1fr);gap:0;border:4px solid var(--tinta);box-shadow:var(--bayang);width:min(100%,430px);background:var(--tinta)}
+.matriks span{
+  display:grid;place-items:center;aspect-ratio:1/1;
+  background:var(--kartu);border:1px solid var(--tinta);
+  font-family:var(--mono);font-weight:900;font-size:clamp(15px,2.1vw,26px);
+}
+.matriks span.kunci{background:var(--kuning)}
+
+/* ---------- Kode ---------- */
+.mono{
+  margin:0;font-family:var(--mono);font-weight:700;
+  font-size:clamp(10px,1.15vw,14px);line-height:1.55;
+  white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.ok{color:var(--hijau)}
+.kartu.gelap .ok{color:var(--hijau)}
+
+/* ---------- Langkah bernomor ---------- */
+.langkah{margin:0;padding-left:1.35em;display:flex;flex-direction:column;gap:10px;font-size:clamp(12px,1.4vw,18px);line-height:1.4;font-weight:700}
+.langkah li::marker{font-family:var(--mono);font-weight:900;color:var(--biru)}
+
+/* ---------- Sketsa antarmuka web ---------- */
+.panggung-mock{display:grid;grid-template-columns:1fr .9fr 1fr;gap:10px;align-items:stretch;min-height:230px}
+.mock-hp{background:#fff;border:4px solid var(--tinta);box-shadow:var(--bayang-kecil);padding:10px;display:flex;flex-direction:column;gap:8px}
+.mock-hp b{font-size:clamp(11px,1.1vw,14px);text-transform:uppercase;border-bottom:3px solid var(--tinta);padding-bottom:6px}
+.mock-hp span{font-family:var(--mono);font-size:clamp(10px,1vw,13px);background:var(--latar);border:2px solid var(--tinta);padding:6px}
+.mock-hp:last-child span{background:var(--kuning)}
+.mock-tombol{margin-top:auto;font-size:11px;padding:4px 8px;box-shadow:none}
+.mock-tengah{background:var(--cyan);border:4px solid var(--tinta);box-shadow:var(--bayang-kecil);padding:10px;display:flex;flex-direction:column;justify-content:center;gap:8px;text-align:center}
+.mock-tengah .mock-label{font-size:clamp(10px,1vw,13px);text-transform:uppercase;letter-spacing:.8px}
+.mock-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;border:2px solid var(--tinta);background:var(--tinta)}
+.mock-grid i{display:block;aspect-ratio:1/1;background:#fff}
+
+/* ---------- Demo ---------- */
+.demo-kepala{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.bingkai-demo{border:4px solid var(--tinta);box-shadow:var(--bayang);background:#fff;height:min(68vh,720px);min-height:340px}
+.bingkai-demo iframe{display:block;width:100%;height:100%;border:0}
+.tombol-tautan{
+  display:inline-flex;align-items:center;gap:8px;text-decoration:none;
+  font-family:var(--sans);font-weight:900;text-transform:uppercase;letter-spacing:.5px;
+  background:var(--kuning);color:var(--tinta);padding:9px 16px;
+  border:3px solid var(--tinta);box-shadow:var(--bayang-kecil);
+  transition:transform .08s,box-shadow .08s;
+}
+.tombol-tautan:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--tinta)}
+.tombol-tautan:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--tinta)}
+
+/* ---------- Kendali slide ---------- */
+.progres{position:fixed;left:0;top:0;height:6px;width:0;background:var(--biru);z-index:9;transition:width .18s ease}
+.hud{
+  position:fixed;left:0;right:0;bottom:0;z-index:8;
+  display:flex;align-items:center;gap:10px;
+  padding:10px 14px;background:var(--kuning);border-top:4px solid var(--tinta);
+}
+.hud .hitungan{font-family:var(--mono);font-weight:900;font-size:13px;background:#fff;border:2px solid var(--tinta);padding:3px 9px;white-space:nowrap}
+.hud .petunjuk{flex:1;min-width:0;font-size:11px;font-weight:900;letter-spacing:.4px;text-transform:uppercase;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud button{padding:6px 12px;box-shadow:none}
+.merek-slide{position:fixed;top:10px;right:12px;z-index:8;font-size:10px;font-weight:900;letter-spacing:1px;text-transform:uppercase;background:var(--kartu);border:2px solid var(--tinta);padding:3px 8px}
+
+/* ---------- Responsif ---------- */
+@media (max-width:960px){
+  .dua,.tiga,.panggung-mock{grid-template-columns:1fr}
+  .slide{padding-bottom:100px}
+  .isi{min-height:0}
+  .matriks{width:min(100%,360px)}
+  .panggung-mock{min-height:0}
+}
+@media (prefers-reduced-motion:reduce){
+  .progres{transition:none}
+  .tombol-tautan{transition:none}
+}
+</style>
+</head>
+<body class="presentasi">
+<div class="progres" id="progres"></div>
+<span class="merek-slide">SecureText &middot; Presentasi</span>
+
+<div class="dek" id="dek">
+
+  <!-- 1 -->
+  <section class="slide" id="s1">
+    <div class="isi">
+      <p class="eyebrow">Tugas Besar Kriptografi &middot; Institut Teknologi Sumatera &middot; 2026</p>
+      <h1 class="judul-besar"><span class="sorot">SECURETEXT</span></h1>
+      <p class="sub"><b>Modified Playfair Cipher 6&times;6 alfanumerik</b> dengan filler dinamis dan
+        pemulihan plainteks persis melalui metadata.</p>
+      <div class="tim">
+        <div class="kartu"><b>Mochamad Rasya Khairiza</b><span>124140002</span></div>
+        <div class="kartu"><b>Timothy Montoya Wilfried M. S.</b><span>124140104</span></div>
+        <div class="kartu"><b>Rizki Merdiyansah</b><span>124140122</span></div>
+        <div class="kartu"><b>Krisna Dwi Cristian</b><span>124140152</span></div>
+        <div class="kartu"><b>Arya Dimar Fath</b><span>124140212</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="slide" id="s2">
+    <div class="isi">
+      <p class="eyebrow">Masalah</p>
+      <h2 class="judul-slide">Playfair 5&times;5 menyisakan tiga masalah</h2>
+      <div class="tiga">
+        <div class="kartu">
+          <span class="nomor">01</span>
+          <h3>Hanya 25 huruf</h3>
+          <p>Angka seperti <b>2026</b> tidak bisa diproses; huruf harus dieja atau dibuang.</p>
+        </div>
+        <div class="kartu">
+          <span class="nomor">02</span>
+          <h3>Filler selalu X</h3>
+          <p>Pasangan kembar dan panjang ganjil diisi X, sehingga pola mudah ditebak.</p>
+        </div>
+        <div class="kartu">
+          <span class="nomor">03</span>
+          <h3>Format hilang</h3>
+          <p>Spasi, tanda baca, dan huruf kecil tidak kembali; pembuangan filler bersifat heuristik.</p>
+        </div>
+      </div>
+      <p class="catatan">Akibatnya &ldquo;Halo, Dunia!&rdquo; dan &ldquo;Halo Dunia&rdquo; bisa pulih menjadi teks yang sama.</p>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide" id="s3">
+    <div class="isi">
+      <p class="eyebrow">Solusi</p>
+      <h2 class="judul-slide">Satu matriks lebih besar, dua pencatat yang teliti</h2>
+      <div class="tiga">
+        <div class="kartu kuning">
+          <span class="nomor">01</span>
+          <h3>Matriks 6&times;6</h3>
+          <p>36 karakter: <b>A&ndash;Z</b> dan <b>0&ndash;9</b>. Ruang pasangan naik dari 625 menjadi 1.296.</p>
+        </div>
+        <div class="kartu cyan">
+          <span class="nomor">02</span>
+          <h3>Filler dinamis</h3>
+          <p>Dipilih dari <b>{X, Q, Z}</b>, tidak sama dengan karakter di sebelahnya.</p>
+        </div>
+        <div class="kartu hijau">
+          <span class="nomor">03</span>
+          <h3>Metadata JSON</h3>
+          <p>Mencatat posisi filler, karakter yang dibuang, dan posisi huruf kecil.</p>
+        </div>
+      </div>
+      <p class="pita-baris">Tiga aturan inti Playfair tidak diubah: baris, kolom, sudut.</p>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="slide" id="s4">
+    <div class="isi">
+      <p class="eyebrow">Matriks &amp; aturan</p>
+      <h2 class="judul-slide">Kunci KRIPTOGRAFI mengisi 36 sel</h2>
+      <div class="dua">
+        <div>
+          <div class="matriks" role="img" aria-label="Matriks 6 kali 6 dari kunci KRIPTOGRAFI">
+            <span class="kunci">K</span><span class="kunci">R</span><span class="kunci">I</span><span class="kunci">P</span><span class="kunci">T</span><span class="kunci">O</span>
+            <span class="kunci">G</span><span class="kunci">A</span><span>F</span><span>B</span><span>C</span><span>D</span>
+            <span>E</span><span>H</span><span>J</span><span>L</span><span>M</span><span>N</span>
+            <span>Q</span><span>S</span><span>U</span><span>V</span><span>W</span><span>X</span>
+            <span>Y</span><span>Z</span><span>0</span><span>1</span><span>2</span><span>3</span>
+            <span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span>
+          </div>
+          <p class="catatan">36 sel unik &middot; 6 baris &times; 6 kolom &middot; modulo 6</p>
+        </div>
+        <div class="kartu">
+          <h3>Tiga aturan, ukuran baru</h3>
+          <ul class="daftar">
+            <li><b>Baris sama</b> &mdash; geser kanan: <code>BA &rarr; CF</code></li>
+            <li><b>Kolom sama</b> &mdash; geser bawah: <code>KG &rarr; GE</code></li>
+            <li><b>Beda baris &amp; kolom</b> &mdash; tukar sudut: <code>KA &rarr; RG</code></li>
+          </ul>
+          <p class="catatan">Pergeseran memakai modulo 6, bukan 5 seperti Playfair standar.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="slide" id="s5">
+    <div class="isi">
+      <p class="eyebrow">Cara kerja</p>
+      <h2 class="judul-slide">Dari kalimat ke cipherteks, lalu kembali persis</h2>
+      <div class="dua">
+        <ol class="langkah">
+          <li><b>Normalisasi</b> &mdash; huruf kapital, buang non-himpunan, catat yang dibuang.</li>
+          <li><b>Pasangan</b> &mdash; filler dinamis untuk pasangan kembar atau panjang ganjil.</li>
+          <li><b>Tiga aturan Playfair</b> pada matriks 6&times;6.</li>
+          <li><b>Metadata</b> &mdash; posisi filler, posisi buang, dan posisi huruf kecil.</li>
+        </ol>
+        <div class="kartu gelap">
+          <pre class="mono">Plainteks : Halo, Dunia!
+Teks inti : HALODUNIA          (9 karakter)
+Pasangan  : HA LO DU NI AX
+Cipher    : SHNPFXJODS
+
+Metadata  : {"v":1,"sisip":[9],
+             "buang":[[4,","],[5," "],[11,"!"]],
+             "kecil":[1,2,3,5,6,7,8]}
+
+Dekripsi  : Halo, Dunia!   <span class="ok">&#10003; persis</span></pre>
+        </div>
+      </div>
+      <p class="catatan">Metadata hanya menyimpan posisi, bukan isi plainteks; panjang teks inti tetap 9 karakter.</p>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide" id="s6">
+    <div class="isi">
+      <p class="eyebrow">Program</p>
+      <h2 class="judul-slide">Empat berkas, satu sumber kebenaran</h2>
+      <div class="dua">
+        <div class="dua-rapat">
+          <div class="kartu"><h3>securetext.py</h3><p>Matriks, normalisasi, filler dinamis, metadata, dan menu CLI.</p></div>
+          <div class="kartu"><h3>jejak.py</h3><p>Merekam langkah menjadi frame animasi, memanggil modul inti.</p></div>
+          <div class="kartu"><h3>server.py</h3><p>Empat endpoint JSON: <code>/api/pesan</code>, <code>/api/proses</code>, <code>/api/kirim</code>, <code>/api/baca</code>.</p></div>
+          <div class="kartu"><h3>web/kripto.js</h3><p>Port JavaScript modul inti untuk mode mandiri tanpa server.</p></div>
+        </div>
+        <div class="kartu gelap">
+          <pre class="mono">$ python securetext.py
+ 1. Enkripsi pesan
+ 2. Dekripsi pesan
+ 0. Keluar
+
+$ python securetext.py demo
+ Kunci     : KRIPTOGRAFI
+ Plainteks : 'Halo, Dunia!'
+ Cipherteks: SHNPFXJODS
+ Round-trip: OK</pre>
+          <p class="catatan">Python 3.9+ &middot; tanpa pustaka pihak ketiga</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section class="slide" id="s7">
+    <div class="isi">
+      <p class="eyebrow">Antarmuka web</p>
+      <h2 class="judul-slide">Dua HP, satu matriks di tengah</h2>
+      <div class="dua">
+        <div class="panggung-mock">
+          <div class="mock-hp">
+            <b>Enkripsi</b>
+            <span>Halo, Dunia!</span>
+            <span>Plainteks</span>
+          </div>
+          <div class="mock-tengah">
+            <span class="mock-label">Matriks 6&times;6</span>
+            <div class="mock-grid">
+              <i></i><i></i><i></i><i></i><i></i><i></i>
+              <i></i><i></i><i></i><i></i><i></i><i></i>
+              <i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <span class="mock-label">langkah 1 / 7</span>
+          </div>
+          <div class="mock-hp">
+            <b>Dekripsi</b>
+            <span>SHNPFXJODS</span>
+            <button class="mock-tombol" type="button" tabindex="-1">Buka</button>
+          </div>
+        </div>
+        <ul class="daftar">
+          <li><b>Mode server</b> &mdash; seluruh langkah dihitung <code>jejak.py</code>.</li>
+          <li><b>Mode mandiri</b> &mdash; <code>kripto.js</code> menghitung di peramban, tanpa backend.</li>
+          <li><b>Simulasi serangan</b> &mdash; kartu tengah berganti animasi empat langkah.</li>
+          <li><b>Gaya Neo-Brutalism</b> &mdash; blok warna datar, garis tebal, bayangan keras.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section class="slide" id="s8">
+    <div class="isi">
+      <p class="eyebrow">Pengujian</p>
+      <h2 class="judul-slide">Hasil uji &amp; simulasi serangan</h2>
+      <div class="dua">
+        <div class="kartu hijau">
+          <h3>Lulus</h3>
+          <ul class="daftar besar">
+            <li><b>10 / 10</b> kasus uji fungsional</li>
+            <li><b>38</b> unit test OK (1 dilewati)</li>
+            <li><b>200</b> kunci acak &mdash; matriks tetap 36 unik</li>
+          </ul>
+        </div>
+        <div class="kartu merah">
+          <h3>Serangan</h3>
+          <p><b>Berhasil lewat metadata:</b> kerangka <code>Xxxx, Xxxxx!</code>, ubahan
+            <code>Halo, Dunia?</code> dan <code>Transfer 5000</code>.</p>
+          <p><b>Gagal lewat brute force:</b> 36! &asymp; 3,72&times;10<sup>41</sup> kunci; pada
+            10<sup>9</sup> kunci/detik butuh &asymp; 1,18&times;10<sup>25</sup> tahun.</p>
+        </div>
+      </div>
+      <p class="catatan">Inti cipher tahan brute force; metadata yang tidak diproteksi integritasnya menjadi celah.</p>
+    </div>
+  </section>
+
+  <!-- 9 -->
+  <section class="slide" id="s9">
+    <div class="isi">
+      <p class="eyebrow">Penutup</p>
+      <h2 class="judul-slide">Kesimpulan &amp; saran</h2>
+      <div class="dua">
+        <div>
+          <p class="label">Kesimpulan</p>
+          <ol class="daftar">
+            <li>Matriks 6&times;6 memproses huruf dan angka tanpa penyatuan.</li>
+            <li>Filler dinamis menyamarkan pola pasangan kembar.</li>
+            <li>Metadata memulihkan plainteks dan formatnya secara persis.</li>
+            <li>CLI, web, dan pengujian konsisten karena satu modul inti.</li>
+          </ol>
+        </div>
+        <div class="kartu kuning">
+          <p class="label">Saran</p>
+          <ul class="daftar">
+            <li>Proteksi integritas metadata (hash atau MAC).</li>
+            <li>Ukur keacakan dengan chi-square dan Index of Coincidence.</li>
+            <li>Coba matriks 8&times;8 dengan simbol.</li>
+            <li>Tambahkan dukungan berkas biner.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section class="slide slide-demo" id="s10">
+    <div class="isi">
+      <div class="demo-kepala">
+        <div>
+          <p class="eyebrow">Demo</p>
+          <h2 class="judul-slide kecil">Coba langsung</h2>
+        </div>
+        <a class="tombol-tautan" href="index.html" target="_blank" rel="noopener">Buka tab baru &nearr;</a>
+      </div>
+      <div class="bingkai-demo">
+        <iframe id="demo" title="Aplikasi SecureText" src="about:blank" data-src="index.html"></iframe>
+      </div>
+      <p class="catatan">Tanpa server pun aplikasi tetap berjalan (mode mandiri): enkripsi dan seluruh animasi dihitung di peramban.</p>
+    </div>
+  </section>
+
+</div>
+
+<nav class="hud" aria-label="Kendali presentasi">
+  <button type="button" id="mundur" aria-label="Slide sebelumnya">&larr; Sebelumnya</button>
+  <span class="hitungan" id="hitung" aria-live="polite">1 / 10</span>
+  <span class="petunjuk">&larr; &rarr; atau spasi &middot; F layar penuh</span>
+  <button type="button" id="maju" aria-label="Slide berikutnya">Berikutnya &rarr;</button>
+</nav>
+
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var total = slides.length;
+  var hitung = document.getElementById('hitung');
+  var progres = document.getElementById('progres');
+  var demo = document.getElementById('demo');
+  var kini = 0;
+
+  function siapkanDemo() {
+    if (demo && demo.getAttribute('src') === 'about:blank') {
+      demo.src = demo.getAttribute('data-src');
+    }
+  }
+
+  function tampil(n, catat) {
+    kini = Math.max(0, Math.min(total - 1, n));
+    slides.forEach(function (s, i) {
+      var aktif = i === kini;
+      s.classList.toggle('aktif', aktif);
+      s.setAttribute('aria-hidden', String(!aktif));
+    });
+    hitung.textContent = (kini + 1) + ' / ' + total;
+    progres.style.width = ((kini + 1) / total * 100) + '%';
+    if (kini === total - 1) siapkanDemo();
+    if (catat !== false) {
+      try { history.replaceState(null, '', '#' + (kini + 1)); } catch (e) {}
+    }
+  }
+
+  function layarPenuh() {
+    if (!document.fullscreenElement) {
+      if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+    } else if (document.exitFullscreen) {
+      document.exitFullscreen();
+    }
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var k = e.key;
+    if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' ' || k === 'Enter') {
+      e.preventDefault(); tampil(kini + 1);
+    } else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || k === 'Backspace') {
+      e.preventDefault(); tampil(kini - 1);
+    } else if (k === 'Home') {
+      e.preventDefault(); tampil(0);
+    } else if (k === 'End') {
+      e.preventDefault(); tampil(total - 1);
+    } else if (k === 'f' || k === 'F') {
+      e.preventDefault(); layarPenuh();
+    }
+  });
+
+  document.getElementById('maju').addEventListener('click', function () { tampil(kini + 1); });
+  document.getElementById('mundur').addEventListener('click', function () { tampil(kini - 1); });
+
+  var sentuhX = null;
+  document.addEventListener('pointerdown', function (e) { sentuhX = e.clientX; });
+  document.addEventListener('pointerup', function (e) {
+    if (sentuhX === null) return;
+    var d = e.clientX - sentuhX;
+    sentuhX = null;
+    if (Math.abs(d) > 60) tampil(kini + (d < 0 ? 1 : -1));
+  });
+
+  var awal = parseInt((location.hash || '#1').slice(1), 10);
+  tampil(isNaN(awal) ? 0 : awal - 1, false);
+}());
+</script>
+</body>
+</html>
