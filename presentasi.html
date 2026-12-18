@@ -378,24 +378,24 @@ body.presentasi{height:100vh;overflow:hidden}
   <section class="slide" id="s6" data-hias="&#9632;">
     <div class="isi">
       <p class="eyebrow">Matriks &amp; aturan</p>
-      <h2 class="judul-slide">Kunci KRIPTOGRAFI mengisi 36 sel</h2>
+      <h2 class="judul-slide">Kunci kriptografi2026 mengisi 36 sel</h2>
       <div class="dua">
         <div>
-          <div class="matriks" role="img" aria-label="Matriks 6 kali 6 dari kunci KRIPTOGRAFI">
+          <div class="matriks" role="img" aria-label="Matriks 6 kali 6 dari kunci kriptografi2026">
             <span class="kunci">K</span><span class="kunci">R</span><span class="kunci">I</span><span class="kunci">P</span><span class="kunci">T</span><span class="kunci">O</span>
-            <span class="kunci">G</span><span class="kunci">A</span><span>F</span><span>B</span><span>C</span><span>D</span>
-            <span>E</span><span>H</span><span>J</span><span>L</span><span>M</span><span>N</span>
-            <span>Q</span><span>S</span><span>U</span><span>V</span><span>W</span><span>X</span>
-            <span>Y</span><span>Z</span><span>0</span><span>1</span><span>2</span><span>3</span>
-            <span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span>
+            <span class="kunci">G</span><span class="kunci">A</span><span class="kunci">F</span><span class="kunci">2</span><span class="kunci">0</span><span class="kunci">6</span>
+            <span>B</span><span>C</span><span>D</span><span>E</span><span>H</span><span>J</span>
+            <span>L</span><span>M</span><span>N</span><span>Q</span><span>S</span><span>U</span>
+            <span>V</span><span>W</span><span>X</span><span>Y</span><span>Z</span><span>1</span>
+            <span>3</span><span>4</span><span>5</span><span>7</span><span>8</span><span>9</span>
           </div>
           <p class="catatan">36 sel unik &middot; 6 baris &times; 6 kolom &middot; pergeseran modulo 6</p>
         </div>
         <div class="kartu">
           <h3>Tiga aturan, ukuran baru</h3>
           <ul class="daftar">
-            <li><b>Baris sama</b> &mdash; geser kanan: <code>BA &rarr; CF</code></li>
-            <li><b>Kolom sama</b> &mdash; geser bawah: <code>KG &rarr; GE</code></li>
+            <li><b>Baris sama</b> &mdash; geser kanan: <code>GA &rarr; AF</code></li>
+            <li><b>Kolom sama</b> &mdash; geser bawah: <code>KG &rarr; GB</code></li>
             <li><b>Beda baris &amp; kolom</b> &mdash; tukar sudut: <code>KA &rarr; RG</code></li>
           </ul>
           <p class="catatan">Kata kunci ditulis dulu (tanpa duplikat), lalu sisa A&ndash;Z dan 0&ndash;9 melengkapi 36 sel.</p>
@@ -431,10 +431,11 @@ body.presentasi{height:100vh;overflow:hidden}
       <h2 class="judul-slide">Plainteks berangka: JADWAL RAPAT 2026</h2>
       <div class="dua">
         <div class="kartu gelap">
-          <pre class="mono">Plainteks : JADWAL RAPAT 2026
+          <pre class="mono">Kunci     : kriptografi2026
+Plainteks : JADWAL RAPAT 2026
 Teks inti : JADWALRAPAT2026   (15 karakter)
 Pasangan  : JA DW AL RA PA T2 02 6X
-Cipher    : HFCXBHAHRBC8139U
+Cipher    : C6CXGMACR2P060F1
 
 Metadata  : {"v":1,"sisip":[15],
              "buang":[[6," "],[12," "]],
@@ -445,7 +446,7 @@ Dekripsi  : JADWAL RAPAT 2026  <span class="ok">&#10003; persis</span></pre>
         <ul class="daftar">
           <li>Dua spasi dibuang &amp; dicatat pada <code>buang</code>; teks inti memuat <b>angka 2026</b> tanpa dieja.</li>
           <li>Jumlah karakter ganjil (15) &rarr; satu filler disisipkan di akhir (<code>sisip:[15]</code>).</li>
-          <li>Angka ikut diproses aturan Playfair: pasangan <code>T2</code>, <code>02</code>, dan <code>6X</code> menghasilkan <code>C8</code>, <code>13</code>, <code>9U</code>.</li>
+          <li>Angka ikut diproses aturan Playfair: pasangan <code>T2</code>, <code>02</code>, dan <code>6X</code> menghasilkan <code>P0</code>, <code>60</code>, <code>F1</code>.</li>
           <li>Dekripsi mengembalikan spasi &amp; angka sehingga hasilnya <b>identik</b> dengan plainteks.</li>
         </ul>
       </div>
@@ -459,7 +460,12 @@ Dekripsi  : JADWAL RAPAT 2026  <span class="ok">&#10003; persis</span></pre>
       <h2 class="judul-slide">Empat kunci yang membuat dekripsi deterministik</h2>
       <div class="dua">
         <div class="kartu gelap">
-          <pre class="mono">{
+          <pre class="mono">Plainteks : Halo, Dunia!
+Kunci     : kriptografi2026
+Cipher    : C0UKJNXFFW
+
+Metadata  :
+{
   "v"     : 1,
   "sisip" : [9],
   "buang" : [[4, ","], [5, " "], [11, "!"]],
